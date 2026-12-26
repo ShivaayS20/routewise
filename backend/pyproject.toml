@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "routewise"
+version = "0.1.0"
+description = "Constraint-aware delivery planning and route optimisation"
+requires-python = ">=3.13"
+dependencies = ["fastapi>=0.115,<1", "pydantic>=2.10,<3", "uvicorn>=0.32,<1"]
+
+[project.optional-dependencies]
+dev = ["httpx2>=2,<3", "mypy>=1.14", "pytest>=8.3", "ruff>=0.9"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ANN", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Fixture helpers forward arbitrary field changes to dataclasses.replace.
+"tests/*" = ["ANN401"]
+
+[tool.mypy]
+strict = true
+files = ["app", "tests", "../start.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

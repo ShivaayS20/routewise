@@ -1,0 +1,48 @@
+from dataclasses import replace
+
+import pytest
+
+from app import planner
+from app.domain.models import ObjectiveMode, Scenario
+from app.domain.plan_validation import ViolationCode, validate_plan
+from app.optimization.baseline import nearest_feasible
+from app.optimization.evaluation import Problem, StepResult
+from app.planner import Algorithm, InvalidPlanError, run_planner
+from app.routing.costs import PlanarCosts
+from tests.helpers import random_scenario
+
+
+@pytest.mark.parametrize("algorithm", Algorithm)
+@pytest.mark.parametrize("mode", ObjectiveMode)
+def test_random_scenarios_give_valid_repeatable_plans(
+    algorithm: Algorithm, mode: ObjectiveMode
+) -> None:
+    served = unserved = 0
+    for seed in range(100):
+        scenario = random_scenario(seed)
+        costs = PlanarCosts(scenario)
+        run = run_planner(scenario, costs, algorithm, mode)
+        assert validate_plan(scenario, run.plan, costs) == []
+        assert run_planner(scenario, costs, algorithm, mode).plan == run.plan
+        keys = [step.after.key(mode) for step in run.steps]
+        assert keys == sorted(keys, reverse=True)
+        assert keys[-1] == run.objective.key(mode)
+        served += run.objective.served_orders
+        unserved += run.objective.unserved_orders
+    assert served > 100
+    assert unserved > 100
+
+
+def test_invalid_solver_output_is_rejected(tiny: Scenario, monkeypatch: pytest.MonkeyPatch) -> None:
+    def understate_distance(problem: Problem) -> StepResult:
+        routes = nearest_feasible(problem).routes
+        return StepResult([replace(routes[0], distance=1), *routes[1:]])
+
+    monkeypatch.setitem(
+        planner._METHODS, Algorithm.NEAREST_FEASIBLE, planner.Method(understate_distance)
+    )
+    with pytest.raises(InvalidPlanError) as caught:
+        run_planner(
+            tiny, PlanarCosts(tiny), Algorithm.NEAREST_FEASIBLE, ObjectiveMode.OPERATIONAL_DISTANCE
+        )
+    assert [violation.code for violation in caught.value.violations] == [ViolationCode.MISREPORTED]

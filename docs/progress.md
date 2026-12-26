@@ -1,0 +1,138 @@
+# Progress log
+
+## Day 1: requirements and foundation
+
+**Done**
+
+- Scenario, vehicle, order, route and plan models.
+- Scenario loader that rejects malformed input and lists every problem found.
+- Hand-checkable `tiny` scenario, with its best plan worked out in [decisions.md](decisions.md).
+- Formatting, linting, strict type checking and tests.
+
+**Evidence:** 25 tests pass on Python 3.13; Ruff and mypy report no issues.
+
+**Authored lines:** backend 219, frontend 0, tests 126.
+
+**Known defects:** none.
+
+**Next (Day 2):** independent plan validator, objective recomputation, and valid and invalid plan
+fixtures.
+
+## Day 2: independent plan validator
+
+**Done**
+
+- Plan validator covering assignment, capacity, time windows, service time, shifts, depot return,
+  missing paths and misreported values. Each failure has a code and a readable message.
+- Objective measurement and ordered comparison for both modes.
+- The travel-cost interface and straight-line costs, brought forward from Day 3 because the
+  validator needs them.
+
+**Evidence:** 69 tests pass on Python 3.13; Ruff and mypy report no issues. The hand-checked plan is
+accepted, and every violation code has a test that triggers it.
+
+**Authored lines:** backend 439, frontend 0, tests 434.
+
+**Known defects:** none.
+
+**Next (Day 3):** nearest-feasible baseline solver and the first API endpoint.
+
+## Day 3: baseline planner and API
+
+**Done**
+
+- Route building and plan assembly shared by all solvers, with a reason for every unserved order.
+- Nearest-feasible baseline with repeatable tie-breaking.
+- Planner that validates every plan and records algorithm, objective mode, seed and runtime.
+- API for health, scenarios and planning, with clear errors for bad requests.
+
+**Evidence:** 101 passed on Python 3.13; Ruff and mypy report no issues. In both objective modes, plans for
+100 random scenarios are valid and repeatable. The API was also run and called directly.
+
+**Authored lines:** backend 708, frontend 0, tests 756.
+
+**Known defects:** none.
+
+**Next (Day 4):** React interface that loads a scenario, runs the baseline and shows the result.
+
+## Day 4: first browser interface
+
+**Done**
+
+- React interface that loads a scenario, runs the baseline and shows metrics, routes, stop times,
+  loads and unserved orders.
+- Loading, empty and error states, with a retry button.
+- API types generated from the backend, with a test that fails when they are out of date.
+
+**Evidence:** 102 backend and 15 frontend tests pass; formatting, lint and type checks are clean;
+`npm audit` reports no known vulnerabilities. Checked in a browser against the running API,
+including with the API stopped and restarted.
+
+**Authored lines:** backend 724, frontend 549, tests 991 (backend 762, frontend 229).
+
+**Known defects:** none. Node 23 prints engine warnings during `npm ci`; Node 22 or 24 does not.
+
+**Next (Day 5):** graph-based shortest paths with caching, and one command to run everything.
+
+## Day 5: road costs and first full run
+
+**Done**
+
+- Directed road graph, Dijkstra's algorithm and a precomputed cost matrix, behind the same cost
+  interface as straight-line travel.
+- One-way streets, missing paths, shared locations and invalid road data handled explicitly.
+- `python start.py` starts the API and interface, and stops both together.
+
+**Evidence:** 143 backend and 15 frontend tests pass; formatting, lint and type checks are clean.
+Shortest paths match an independent Floyd–Warshall calculation on 30 random networks. The start
+command was tested for a normal stop, a port already in use and a missing installation. The tiny
+scenario was run from the browser through validation and back.
+
+**Authored lines:** backend 859 (including `start.py`), frontend 549, tests 1117 (backend 888,
+frontend 229).
+
+**Known defects:** none. Road costs are not used by a bundled scenario until the Central Delhi data
+is added on Days 11 and 12.
+
+**Next (Day 6):** Clarke–Wright savings and 2-opt.
+
+## Review of Days 1 to 5
+
+**Fixed, each with a test**
+
+- Two scenario files with the same ID: one was silently dropped. Startup now stops with an error.
+- Blank IDs were accepted in scenario files.
+- Route duration was calculated but missing from the plan summary.
+- The opening side of time windows was not tested at its exact limit.
+
+**Evidence:** 149 backend and 16 frontend tests pass; formatting, lint and type checks are clean.
+Route building and the plan validator agreed on feasibility for 22,260 generated routes. A clean
+copy, without generated files, was installed from the README steps, tested and started.
+
+**Authored lines:** backend 873, frontend 562, tests 1155 (backend 920, frontend 235).
+
+**Still open:** the operational objective can only minimise distance. It should also
+offer a choice such as duration.
+
+## Day 6: Clarke–Wright savings and 2-opt
+
+**Done**
+
+- Clarke–Wright savings, including mixed fleets and fleets with too few vehicles.
+- 2-opt within routes.
+- A choice of goal: distance or total route time. This closes the open item from the review.
+- A record of every planning step, each independently validated.
+- Method and goal choices in the interface.
+
+**Evidence:** 181 backend and 17 frontend tests pass; formatting, lint and type checks are clean.
+Clarke–Wright finds the best tiny plan (36, against 40 for the baseline).
+
+**Informal comparison, not a benchmark:** on 300 small random scenarios with the distance goal,
+Clarke–Wright with 2-opt beat the baseline on 222, tied on 39 and did worse on 39. In 9 of those it
+served fewer orders. On one 100-order scenario with a long day it used 9 vehicles against 7.
+
+**Authored lines:** backend 1132, frontend 669, tests 1454 (backend 1194, frontend 260).
+
+**Known defects:** none.
+
+**Next (Day 7):** vehicle elimination, relocate and Or-opt.

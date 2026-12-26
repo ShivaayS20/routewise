@@ -1,0 +1,739 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RouteWise",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenarios": {
+      "get": {
+        "summary": "List Scenarios",
+        "operationId": "list_scenarios_api_scenarios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Scenarios Api Scenarios Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenarios/{scenario_id}": {
+      "get": {
+        "summary": "Get Scenario",
+        "operationId": "get_scenario_api_scenarios__scenario_id__get",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Scenario"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans": {
+      "post": {
+        "summary": "Create Plan",
+        "operationId": "create_plan_api_plans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRun"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Algorithm": {
+        "type": "string",
+        "enum": [
+          "nearest_feasible",
+          "clarke_wright",
+          "clarke_wright_two_opt"
+        ],
+        "title": "Algorithm"
+      },
+      "CoordinateSystem": {
+        "type": "string",
+        "enum": [
+          "planar",
+          "geographic"
+        ],
+        "title": "CoordinateSystem"
+      },
+      "Depot": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "location"
+        ],
+        "title": "Depot"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Health"
+      },
+      "Location": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "Location",
+        "description": "`x` is longitude and `y` is latitude in geographic scenarios."
+      },
+      "MoveCounts": {
+        "properties": {
+          "attempted": {
+            "type": "integer",
+            "title": "Attempted"
+          },
+          "accepted": {
+            "type": "integer",
+            "title": "Accepted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempted",
+          "accepted"
+        ],
+        "title": "MoveCounts"
+      },
+      "Objective": {
+        "properties": {
+          "served_orders": {
+            "type": "integer",
+            "title": "Served Orders"
+          },
+          "unserved_orders": {
+            "type": "integer",
+            "title": "Unserved Orders"
+          },
+          "vehicles_used": {
+            "type": "integer",
+            "title": "Vehicles Used"
+          },
+          "distance": {
+            "type": "number",
+            "title": "Distance"
+          },
+          "duration": {
+            "type": "number",
+            "title": "Duration"
+          }
+        },
+        "type": "object",
+        "required": [
+          "served_orders",
+          "unserved_orders",
+          "vehicles_used",
+          "distance",
+          "duration"
+        ],
+        "title": "Objective"
+      },
+      "ObjectiveMode": {
+        "type": "string",
+        "enum": [
+          "vehicles_then_distance",
+          "operational_distance",
+          "operational_duration"
+        ],
+        "title": "ObjectiveMode"
+      },
+      "Order": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "demand": {
+            "type": "number",
+            "title": "Demand"
+          },
+          "window_start": {
+            "type": "number",
+            "title": "Window Start"
+          },
+          "window_end": {
+            "type": "number",
+            "title": "Window End"
+          },
+          "service_duration": {
+            "type": "number",
+            "title": "Service Duration"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "location",
+          "demand",
+          "window_start",
+          "window_end",
+          "service_duration"
+        ],
+        "title": "Order",
+        "description": "The window bounds service start, not arrival."
+      },
+      "Plan": {
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id"
+          },
+          "algorithm": {
+            "type": "string",
+            "title": "Algorithm"
+          },
+          "objective_mode": {
+            "$ref": "#/components/schemas/ObjectiveMode"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PlanStatus"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/Route"
+            },
+            "type": "array",
+            "title": "Routes"
+          },
+          "unserved": {
+            "items": {
+              "$ref": "#/components/schemas/UnservedOrder"
+            },
+            "type": "array",
+            "title": "Unserved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "algorithm",
+          "objective_mode",
+          "status",
+          "routes",
+          "unserved"
+        ],
+        "title": "Plan"
+      },
+      "PlanRequest": {
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id"
+          },
+          "algorithm": {
+            "$ref": "#/components/schemas/Algorithm",
+            "default": "nearest_feasible"
+          },
+          "objective_mode": {
+            "$ref": "#/components/schemas/ObjectiveMode",
+            "default": "operational_distance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id"
+        ],
+        "title": "PlanRequest"
+      },
+      "PlanRun": {
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "objective": {
+            "$ref": "#/components/schemas/Objective"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/SolverStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "runtime_seconds": {
+            "type": "number",
+            "title": "Runtime Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "objective",
+          "steps",
+          "seed",
+          "runtime_seconds"
+        ],
+        "title": "PlanRun",
+        "description": "A validated plan. `seed` is null for deterministic algorithms."
+      },
+      "PlanStatus": {
+        "type": "string",
+        "enum": [
+          "optimal",
+          "feasible",
+          "best_known",
+          "time_limit_reached",
+          "no_feasible_solution"
+        ],
+        "title": "PlanStatus"
+      },
+      "Route": {
+        "properties": {
+          "vehicle_id": {
+            "type": "string",
+            "title": "Vehicle Id"
+          },
+          "depot_departure": {
+            "type": "number",
+            "title": "Depot Departure"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/Stop"
+            },
+            "type": "array",
+            "title": "Stops"
+          },
+          "depot_return": {
+            "type": "number",
+            "title": "Depot Return"
+          },
+          "distance": {
+            "type": "number",
+            "title": "Distance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vehicle_id",
+          "depot_departure",
+          "stops",
+          "depot_return",
+          "distance"
+        ],
+        "title": "Route",
+        "description": "Starts and ends at the scenario depot, which is not listed as a stop."
+      },
+      "Scenario": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "is_demonstration_data": {
+            "type": "boolean",
+            "title": "Is Demonstration Data"
+          },
+          "coordinate_system": {
+            "$ref": "#/components/schemas/CoordinateSystem"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "depot": {
+            "$ref": "#/components/schemas/Depot"
+          },
+          "vehicles": {
+            "items": {
+              "$ref": "#/components/schemas/Vehicle"
+            },
+            "type": "array",
+            "title": "Vehicles"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/Order"
+            },
+            "type": "array",
+            "title": "Orders"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "is_demonstration_data",
+          "coordinate_system",
+          "starts_at",
+          "depot",
+          "vehicles",
+          "orders"
+        ],
+        "title": "Scenario"
+      },
+      "ScenarioSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "is_demonstration_data": {
+            "type": "boolean",
+            "title": "Is Demonstration Data"
+          },
+          "order_count": {
+            "type": "integer",
+            "title": "Order Count"
+          },
+          "vehicle_count": {
+            "type": "integer",
+            "title": "Vehicle Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "is_demonstration_data",
+          "order_count",
+          "vehicle_count"
+        ],
+        "title": "ScenarioSummary"
+      },
+      "SolverStep": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Objective"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "after": {
+            "$ref": "#/components/schemas/Objective"
+          },
+          "moves": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MoveCounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runtime_seconds": {
+            "type": "number",
+            "title": "Runtime Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "before",
+          "after",
+          "moves",
+          "runtime_seconds"
+        ],
+        "title": "SolverStep",
+        "description": "`before` is null for the construction step, which starts from nothing."
+      },
+      "Stop": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "arrival": {
+            "type": "number",
+            "title": "Arrival"
+          },
+          "service_start": {
+            "type": "number",
+            "title": "Service Start"
+          },
+          "departure": {
+            "type": "number",
+            "title": "Departure"
+          },
+          "cumulative_load": {
+            "type": "number",
+            "title": "Cumulative Load"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "arrival",
+          "service_start",
+          "departure",
+          "cumulative_load"
+        ],
+        "title": "Stop"
+      },
+      "UnservedOrder": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/UnservedReason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "reason"
+        ],
+        "title": "UnservedOrder"
+      },
+      "UnservedReason": {
+        "type": "string",
+        "enum": [
+          "capacity",
+          "time_window",
+          "shift",
+          "unreachable",
+          "invalid_coordinate",
+          "no_feasible_insertion"
+        ],
+        "title": "UnservedReason"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Vehicle": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "capacity": {
+            "type": "number",
+            "title": "Capacity"
+          },
+          "shift_start": {
+            "type": "number",
+            "title": "Shift Start"
+          },
+          "shift_end": {
+            "type": "number",
+            "title": "Shift End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "capacity",
+          "shift_start",
+          "shift_end"
+        ],
+        "title": "Vehicle"
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "tiny",
+  "name": "Hand-checkable rectangle",
+  "description": "Three orders on a 6 by 8 rectangle, small enough to verify by hand.",
+  "is_demonstration_data": true,
+  "coordinate_system": "planar",
+  "starts_at": "08:00:00",
+  "depot": { "id": "depot", "location": { "x": 0, "y": 0 } },
+  "vehicles": [
+    { "id": "V1", "capacity": 8, "shift_start": 0, "shift_end": 60 },
+    { "id": "V2", "capacity": 8, "shift_start": 0, "shift_end": 60 }
+  ],
+  "orders": [
+    {
+      "id": "A",
+      "location": { "x": 6, "y": 0 },
+      "demand": 4,
+      "window_start": 0,
+      "window_end": 40,
+      "service_duration": 2
+    },
+    {
+      "id": "B",
+      "location": { "x": 6, "y": 8 },
+      "demand": 4,
+      "window_start": 0,
+      "window_end": 20,
+      "service_duration": 2
+    },
+    {
+      "id": "C",
+      "location": { "x": 0, "y": 8 },
+      "demand": 4,
+      "window_start": 20,
+      "window_end": 30,
+      "service_duration": 2
+    }
+  ]
+}

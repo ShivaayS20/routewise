@@ -1,0 +1,81 @@
+from collections.abc import Iterable
+from dataclasses import replace
+from random import Random
+from typing import Any
+
+from app.domain.models import (
+    CoordinateSystem,
+    Depot,
+    Location,
+    Order,
+    Route,
+    Scenario,
+    Vehicle,
+)
+from app.routing.costs import PlanarCosts, Travel
+
+
+class BlockedCosts:
+    """Planar costs with no path along the given directed legs."""
+
+    def __init__(self, scenario: Scenario, *blocked: tuple[str, str]) -> None:
+        self._open_costs = PlanarCosts(scenario)
+        self._blocked = blocked
+
+    def between(self, origin_id: str, destination_id: str) -> Travel | None:
+        if (origin_id, destination_id) in self._blocked:
+            return None
+        return self._open_costs.between(origin_id, destination_id)
+
+
+def with_order(scenario: Scenario, order_id: str, **changes: Any) -> Scenario:
+    return replace(
+        scenario,
+        orders=tuple(
+            replace(order, **changes) if order.id == order_id else order
+            for order in scenario.orders
+        ),
+    )
+
+
+def with_vehicles(scenario: Scenario, **changes: Any) -> Scenario:
+    return replace(
+        scenario, vehicles=tuple(replace(vehicle, **changes) for vehicle in scenario.vehicles)
+    )
+
+
+def random_scenario(seed: int) -> Scenario:
+    """Small scenarios with mixed fleets, tight windows and some unservable orders."""
+    rng = Random(seed)
+
+    def order(index: int) -> Order:
+        opens = rng.uniform(0, 150)
+        return Order(
+            id=f"O{index}",
+            location=Location(rng.uniform(-50, 50), rng.uniform(-50, 50)),
+            demand=rng.uniform(1, 25),
+            window_start=opens,
+            window_end=opens + rng.uniform(0, 80),
+            service_duration=rng.uniform(0, 10),
+        )
+
+    def vehicle(index: int) -> Vehicle:
+        starts = rng.uniform(0, 40)
+        return Vehicle(f"V{index}", rng.uniform(15, 60), starts, starts + rng.uniform(80, 220))
+
+    return Scenario(
+        id=f"random-{seed}",
+        name="Random",
+        description="",
+        is_demonstration_data=True,
+        coordinate_system=CoordinateSystem.PLANAR,
+        starts_at=None,
+        depot=Depot("depot", Location(0, 0)),
+        vehicles=tuple(vehicle(index) for index in range(rng.randint(1, 5))),
+        orders=tuple(order(index) for index in range(rng.randint(1, 25))),
+    )
+
+
+def sequences(routes: Iterable[Route]) -> dict[str, str]:
+    """Map each vehicle to its order IDs joined into one string."""
+    return {route.vehicle_id: "".join(stop.order_id for stop in route.stops) for route in routes}

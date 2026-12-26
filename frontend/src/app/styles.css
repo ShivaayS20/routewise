@@ -1,0 +1,167 @@
+:root {
+  --ink: #1c2733;
+  --muted: #55636f;
+  --line: #d5dce2;
+  --accent: #14507a;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: #f5f7f9;
+}
+
+body {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 0.5rem;
+}
+
+header {
+  margin-bottom: 1.5rem;
+}
+
+section {
+  margin: 1rem 0;
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+button,
+select {
+  padding: 0.5rem 0.9rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--muted);
+  border-radius: 0.35rem;
+}
+
+button {
+  cursor: pointer;
+}
+
+button.primary {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+:focus-visible {
+  outline: 3px solid #e08a00;
+  outline-offset: 2px;
+}
+
+.scenario-picker {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  align-items: baseline;
+}
+
+.badge {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #6b4300;
+  background: #fff0d1;
+  border-radius: 0.35rem;
+}
+
+.hint,
+dt {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.hint {
+  margin: 0.35rem 0 0;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.choice {
+  flex: 1 1 18rem;
+}
+
+.choice label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.choice select {
+  width: 100%;
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.25rem;
+  margin: 1rem 0;
+}
+
+.metrics dd {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.error,
+.warning {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid;
+}
+
+.error {
+  background: #fdecea;
+  border-color: #b3261e;
+}
+
+.warning {
+  background: #fff6e3;
+  border-color: #b87400;
+}
+
+table {
+  width: 100%;
+  margin-top: 1.25rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+caption {
+  padding-bottom: 0.4rem;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
