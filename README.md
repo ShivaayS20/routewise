@@ -56,7 +56,14 @@ From `backend`, run every method on the bundled Solomon instances:
 ```
 
 This replaces `data/benchmarks/results/solomon.json`. Add instance names, such as `C101 R112`, to run
-only those without saving. See the [data source](backend/data/benchmarks/solomon/SOURCE.md).
+only those without saving. To run OR-Tools on the same instances as a reference, which takes about
+2.5 minutes, and update the [comparison](backend/data/benchmarks/results/comparison.md):
+
+```powershell
+.venv\Scripts\python -m app.benchmarks.comparison
+```
+
+See the [data source](backend/data/benchmarks/solomon/SOURCE.md).
 
 ## Documentation
 

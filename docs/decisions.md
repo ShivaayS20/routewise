@@ -139,11 +139,25 @@ for different reasons, a time or path limit is reported ahead of capacity.
   numbers, so only the runtimes differ between runs.
 - Gaps to published results are not reported yet.
 
-## OR-Tools comparison *(planned)*
+## OR-Tools comparison
 
-Travel times are rounded up so that rounding cannot hide a late arrival.
-Distance costs are rounded to nearest. OR-Tools may therefore miss a route that only just fits,
-which the benchmark report must state.
+Google OR-Tools is an outside reference on the Solomon instances. It is not one of RouteWise's
+methods and cannot be chosen in the interface. It is installed only with the development tools.
+
+- **Scaling.** OR-Tools needs whole numbers, so values are multiplied by 10,000.
+- **Rounding.** Distances go to nearest. Travel, service times, window openings and demands round
+  up; window closings and capacities round down. Rounding therefore never allows a late or
+  overloaded route, but OR-Tools may miss a route that only just fits.
+- **Vehicles first.** With `N` orders, `K` vehicles and longest scaled leg `Cmax`, a plan has at most
+  `N + K` legs. Each used vehicle therefore costs `(N + K) * Cmax + 1`, more than any total distance.
+  Values that could exceed 64-bit integers are refused.
+- **Reported results.** Routes are rebuilt and validated from the original values. A route that
+  failed this would stop the run instead of being reported.
+- **Search.** Parallel cheapest insertion, then guided local search until the time limit. This
+  search has no random seed setting, and results can vary with the speed of the machine.
+
+The [comparison report](../backend/data/benchmarks/results/comparison.md) lists what is and is not
+equivalent. A test checks that it matches the saved results.
 
 ## Code structure
 

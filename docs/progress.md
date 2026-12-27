@@ -197,3 +197,26 @@ improvement uses fewer vehicles than savings with 2-opt but drives further, as t
 **Known defects:** none.
 
 **Next (Day 9):** OR-Tools comparison.
+
+## Day 9: OR-Tools comparison
+
+**Done**
+
+- Adapter that gives OR-Tools the same Solomon problem and goal, scaled to whole numbers.
+- A cost per vehicle that is proven to outweigh any total distance, with an integer range check.
+- Report generated from the saved results of both solvers, listing what is and is not equivalent.
+
+**Evidence:** 251 backend and 17 frontend tests pass; formatting, lint and type checks are clean. All
+24 OR-Tools plans pass the full-precision validator, and a separate script that shares no code with
+the application confirmed their routes and distances.
+
+**Result:** on 12 instances, RouteWise's best method beats OR-Tools on 2, matches it on 2 and is
+behind on 8, with either 2 or 10 seconds for OR-Tools. RouteWise uses 102 vehicles in total and
+OR-Tools 96. See the [comparison](../backend/data/benchmarks/results/comparison.md).
+
+**Authored lines:** backend 2073, frontend 674, tests 2068 (backend 1808, frontend 260).
+
+**Known defects:** none. Tests and type checks were running for part of the OR-Tools run, which may
+have slowed some of its searches slightly.
+
+**Next (Day 10):** benchmark reporting.
