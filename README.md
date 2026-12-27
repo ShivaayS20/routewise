@@ -3,9 +3,9 @@
 A constraint-aware delivery planning and route optimisation platform that combines demand
 planning, real road-network travel costs and benchmarked optimisation algorithms.
 
-**Status:** in development. Four planning methods run from the browser, on a tiny test scenario and
-on real roads in central Delhi. They also run on 12 public Solomon benchmark instances. The map view
-and demand forecasting are still to come. See the [progress log](docs/progress.md).
+**Status:** in development. Four planning methods run from the browser, and routes are drawn
+on a street map of central Delhi that works offline. The methods also run on 12 public Solomon
+benchmark instances. Demand forecasting is still to come. See the [progress log](docs/progress.md).
 
 ## Development
 

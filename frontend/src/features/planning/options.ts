@@ -1,4 +1,4 @@
-import type { Algorithm, ObjectiveMode } from "../../types";
+import type { Algorithm, ObjectiveMode, Scenario } from "../../types";
 
 interface Option<T> {
   value: T;
@@ -44,4 +44,22 @@ export const GOALS: readonly Option<ObjectiveMode>[] = [
 
 export function methodLabel(algorithm: string): string {
   return METHODS.find(({ value }) => value === algorithm)?.label ?? algorithm;
+}
+
+// All are dark enough for white numbers.
+const VEHICLE_COLOURS = [
+  "#1d64b0",
+  "#c2410c",
+  "#15803d",
+  "#7e22ce",
+  "#be123c",
+  "#0f766e",
+  "#854d0e",
+  "#334155",
+];
+
+/** Depends only on the vehicle's place in the fleet, so it stays the same between plans. */
+export function vehicleColour(scenario: Scenario, vehicleId: string): string {
+  const index = scenario.vehicles.findIndex(({ id }) => id === vehicleId);
+  return VEHICLE_COLOURS[index % VEHICLE_COLOURS.length] ?? "#334155";
 }

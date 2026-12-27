@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/road-map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Road Map */
+        get: operations["get_road_map_api_road_map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plans": {
         parameters: {
             query?: never;
@@ -91,6 +108,22 @@ export interface components {
             /** Id */
             id: string;
             location: components["schemas"]["Location"];
+        };
+        /**
+         * DrawnPlanRun
+         * @description `route_paths` is null for scenarios that are not on real roads.
+         */
+        DrawnPlanRun: {
+            plan: components["schemas"]["Plan"];
+            objective: components["schemas"]["Objective"];
+            /** Steps */
+            steps: components["schemas"]["SolverStep"][];
+            /** Seed */
+            seed: number | null;
+            /** Runtime Seconds */
+            runtime_seconds: number;
+            /** Route Paths */
+            route_paths: components["schemas"]["RoutePath"][] | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -177,20 +210,6 @@ export interface components {
             objective_mode: components["schemas"]["ObjectiveMode"];
         };
         /**
-         * PlanRun
-         * @description A validated plan. `seed` is null for deterministic algorithms.
-         */
-        PlanRun: {
-            plan: components["schemas"]["Plan"];
-            objective: components["schemas"]["Objective"];
-            /** Steps */
-            steps: components["schemas"]["SolverStep"][];
-            /** Seed */
-            seed: number | null;
-            /** Runtime Seconds */
-            runtime_seconds: number;
-        };
-        /**
          * PlanStatus
          * @enum {string}
          */
@@ -210,6 +229,22 @@ export interface components {
             depot_return: number;
             /** Distance */
             distance: number;
+        };
+        /**
+         * RoutePath
+         * @description The streets a vehicle drives, as longitude and latitude.
+         *
+         *     There is one leg to each stop in order, then one back to the depot. A leg between two places at
+         *     the same junction is that single point.
+         */
+        RoutePath: {
+            /** Vehicle Id */
+            vehicle_id: string;
+            /** Legs */
+            legs: [
+                number,
+                number
+            ][][];
         };
         /** Scenario */
         Scenario: {
@@ -270,6 +305,37 @@ export interface components {
             departure: number;
             /** Cumulative Load */
             cumulative_load: number;
+        };
+        /** Street */
+        Street: {
+            /** Kind */
+            kind: string;
+            /** Line */
+            line: [
+                number,
+                number
+            ][];
+        };
+        /** StreetMap */
+        StreetMap: {
+            /** Attribution */
+            attribution: string;
+            /** Licence Url */
+            licence_url: string;
+            /**
+             * Data As Of
+             * Format: date-time
+             */
+            data_as_of: string;
+            /** Bounding Box */
+            bounding_box: [
+                number,
+                number,
+                number,
+                number
+            ];
+            /** Streets */
+            streets: components["schemas"]["Street"][];
         };
         /** UnservedOrder */
         UnservedOrder: {
@@ -386,6 +452,26 @@ export interface operations {
             };
         };
     };
+    get_road_map_api_road_map_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreetMap"];
+                };
+            };
+        };
+    };
     create_plan_api_plans_post: {
         parameters: {
             query?: never;
@@ -405,7 +491,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PlanRun"];
+                    "application/json": components["schemas"]["DrawnPlanRun"];
                 };
             };
             /** @description Validation Error */

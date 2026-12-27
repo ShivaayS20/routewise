@@ -84,6 +84,24 @@
         }
       }
     },
+    "/api/road-map": {
+      "get": {
+        "summary": "Get Road Map",
+        "operationId": "get_road_map_api_road_map_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreetMap"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/plans": {
       "post": {
         "summary": "Create Plan",
@@ -104,7 +122,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlanRun"
+                  "$ref": "#/components/schemas/DrawnPlanRun"
                 }
               }
             }
@@ -159,6 +177,63 @@
           "location"
         ],
         "title": "Depot"
+      },
+      "DrawnPlanRun": {
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "objective": {
+            "$ref": "#/components/schemas/Objective"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/SolverStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "runtime_seconds": {
+            "type": "number",
+            "title": "Runtime Seconds"
+          },
+          "route_paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RoutePath"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Paths"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "objective",
+          "steps",
+          "seed",
+          "runtime_seconds",
+          "route_paths"
+        ],
+        "title": "DrawnPlanRun",
+        "description": "`route_paths` is null for scenarios that are not on real roads."
       },
       "HTTPValidationError": {
         "properties": {
@@ -367,48 +442,6 @@
         ],
         "title": "PlanRequest"
       },
-      "PlanRun": {
-        "properties": {
-          "plan": {
-            "$ref": "#/components/schemas/Plan"
-          },
-          "objective": {
-            "$ref": "#/components/schemas/Objective"
-          },
-          "steps": {
-            "items": {
-              "$ref": "#/components/schemas/SolverStep"
-            },
-            "type": "array",
-            "title": "Steps"
-          },
-          "seed": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Seed"
-          },
-          "runtime_seconds": {
-            "type": "number",
-            "title": "Runtime Seconds"
-          }
-        },
-        "type": "object",
-        "required": [
-          "plan",
-          "objective",
-          "steps",
-          "seed",
-          "runtime_seconds"
-        ],
-        "title": "PlanRun",
-        "description": "A validated plan. `seed` is null for deterministic algorithms."
-      },
       "PlanStatus": {
         "type": "string",
         "enum": [
@@ -456,6 +489,41 @@
         ],
         "title": "Route",
         "description": "Starts and ends at the scenario depot, which is not listed as a stop."
+      },
+      "RoutePath": {
+        "properties": {
+          "vehicle_id": {
+            "type": "string",
+            "title": "Vehicle Id"
+          },
+          "legs": {
+            "items": {
+              "items": {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Legs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vehicle_id",
+          "legs"
+        ],
+        "title": "RoutePath",
+        "description": "The streets a vehicle drives, as longitude and latitude.\n\nThere is one leg to each stop in order, then one back to the depot. A leg between two places at\nthe same junction is that single point."
       },
       "Scenario": {
         "properties": {
@@ -637,6 +705,90 @@
           "cumulative_load"
         ],
         "title": "Stop"
+      },
+      "Street": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "line": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Line"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "line"
+        ],
+        "title": "Street"
+      },
+      "StreetMap": {
+        "properties": {
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          },
+          "licence_url": {
+            "type": "string",
+            "title": "Licence Url"
+          },
+          "data_as_of": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Data As Of"
+          },
+          "bounding_box": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bounding Box"
+          },
+          "streets": {
+            "items": {
+              "$ref": "#/components/schemas/Street"
+            },
+            "type": "array",
+            "title": "Streets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attribution",
+          "licence_url",
+          "data_as_of",
+          "bounding_box",
+          "streets"
+        ],
+        "title": "StreetMap"
       },
       "UnservedOrder": {
         "properties": {

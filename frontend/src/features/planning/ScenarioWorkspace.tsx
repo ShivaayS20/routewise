@@ -8,6 +8,7 @@ import { useRequest } from "../../lib/useRequest";
 import type { Algorithm, ObjectiveMode, Scenario } from "../../types";
 import { GOALS, METHODS } from "./options";
 import { PlanResult } from "./PlanResult";
+import { RouteMap } from "./RouteMap";
 
 export function ScenarioWorkspace({ scenarioId }: { scenarioId: string }) {
   const loadScenario = useCallback(
@@ -75,6 +76,9 @@ function Planner({ scenario }: { scenario: Scenario }) {
       </section>
       {(state.status === "loading" || state.status === "error") && (
         <RequestStatus state={state} loadingText="Planning routes…" onRetry={start} />
+      )}
+      {scenario.coordinate_system === "geographic" && (
+        <RouteMap scenario={scenario} run={state.status === "ready" ? state.data : null} />
       )}
       {state.status === "ready" && <PlanResult scenario={scenario} run={state.data} />}
     </>

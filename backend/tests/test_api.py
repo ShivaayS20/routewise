@@ -11,7 +11,7 @@ from app.planner import Algorithm
 from app.scenarios import SCENARIO_DIR, InvalidScenarioError
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def client() -> TestClient:
     return TestClient(create_app())
 

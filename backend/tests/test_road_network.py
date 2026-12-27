@@ -51,7 +51,7 @@ def test_equal_durations_prefer_the_shorter_distance() -> None:
     network = RoadNetwork(
         [Road("a", "b", 9, 5), Road("a", "b", 7, 5), Road("a", "c", 1, 2), Road("c", "b", 1, 3)]
     )
-    assert network.fastest_travel("a", ["b"]) == {"b": Travel(distance=2, duration=5)}
+    assert network.fastest_paths("a", ["b"]).travel == {"b": Travel(distance=2, duration=5)}
 
 
 def test_places_can_share_a_node() -> None:

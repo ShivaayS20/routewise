@@ -143,6 +143,25 @@ To download the map again, from `backend`:
 
 This replaces the file with today's data, so distances may change.
 
+### Drawing routes
+
+- The API returns the streets behind each planned route, taken from the same paths that gave the
+  distances. The browser only draws them and never works out a route or a cost.
+- Before a plan is returned, each route's streets must join up, reach every stop and add up to the
+  planned distance. Otherwise the request fails.
+- Each stop is drawn at its own location, with a dashed line to the junction the vehicle drives to.
+- The map uses Leaflet and only the bundled streets. It loads no map images from the internet.
+
+### Main demonstration scenario
+
+`central_delhi.json` has 60 invented orders, eight vans that carry 80 units each, and a five-hour
+shift. The orders lie on random streets in the road map, drawn with a fixed seed. To rebuild the same
+file after changing its settings, run this from `backend`:
+
+```powershell
+.venv\Scripts\python -m app.demo_scenario
+```
+
 ## Input errors and unserved orders
 
 Malformed input, such as duplicate IDs, negative demand or a window that closes before it opens,

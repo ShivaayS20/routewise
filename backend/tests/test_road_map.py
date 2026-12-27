@@ -171,7 +171,7 @@ def test_bundled_map_is_complete_and_credited(delhi: RoadMap) -> None:
         roads=tuple(replace(r, origin=r.destination, destination=r.origin) for r in delhi.roads),
     )
     for road_map in (delhi, backwards):
-        reached = road_map.network().fastest_travel(start, delhi.nodes)
+        reached = road_map.network().fastest_paths(start, delhi.nodes).travel
         assert reached.keys() == delhi.nodes.keys()
 
 
@@ -216,6 +216,7 @@ def test_api_plans_the_delhi_scenario_on_roads(delhi: RoadMap, problems: Scenari
     client = TestClient(create_app())
     body = client.post("/api/plans", json={"scenario_id": problems.id}).json()
     costs = prepare_costs(problems, delhi)
+    assert len(body["route_paths"]) == len(body["plan"]["routes"])
     first = body["plan"]["routes"][0]
     leg = costs.between("depot", first["stops"][0]["order_id"])
     assert leg

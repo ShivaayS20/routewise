@@ -8,12 +8,31 @@ from app.routing.costs import Travel
 
 @dataclass(frozen=True, slots=True)
 class Road:
-    """A one-way connection. A two-way street is two roads."""
+    """A one-way connection. A two-way street is two roads.
+
+    `id` tells apart roads that join the same two nodes.
+    """
 
     origin: str
     destination: str
     distance: float
     duration: float
+    id: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class FastestPaths:
+    """Paths from one node. `arrived_by` holds the last road of the path to each node on the way."""
+
+    travel: dict[str, Travel]
+    arrived_by: dict[str, Road]
+
+    def roads_to(self, destination: str) -> tuple[Road, ...]:
+        """Return the roads to a node in `travel`, in driving order."""
+        roads: list[Road] = []
+        while road := self.arrived_by.get(roads[-1].origin if roads else destination):
+            roads.append(road)
+        return tuple(reversed(roads))
 
 
 class RoadNetwork:
@@ -32,13 +51,15 @@ class RoadNetwork:
     def __contains__(self, node: str) -> bool:
         return node in self._exits
 
-    def fastest_travel(self, origin: str, destinations: Iterable[str]) -> dict[str, Travel]:
+    def fastest_paths(self, origin: str, destinations: Iterable[str]) -> FastestPaths:
         """Run Dijkstra's algorithm from one node, leaving out unreachable destinations.
 
         Paths minimise duration, then distance. The search stops once every destination is settled.
         """
         pending = set(destinations)
-        found: dict[str, Travel] = {}
+        travel: dict[str, Travel] = {}
+        arrived_by: dict[str, Road] = {}
+        best = {origin: (0.0, 0.0)}
         settled: set[str] = set()
         queue = [(0.0, 0.0, origin)]
         while queue and pending:
@@ -48,14 +69,15 @@ class RoadNetwork:
             settled.add(node)
             if node in pending:
                 pending.remove(node)
-                found[node] = Travel(distance, duration)
+                travel[node] = Travel(distance, duration)
             for road in self._exits[node]:
-                if road.destination not in settled:
-                    heappush(
-                        queue,
-                        (duration + road.duration, distance + road.distance, road.destination),
-                    )
-        return found
+                cost = (duration + road.duration, distance + road.distance)
+                known = best.get(road.destination)
+                if known is None or cost < known:
+                    best[road.destination] = cost
+                    arrived_by[road.destination] = road
+                    heappush(queue, (*cost, road.destination))
+        return FastestPaths(travel, arrived_by)
 
 
 class RoadCosts:
@@ -70,14 +92,22 @@ class RoadCosts:
                 raise ValueError(f"{place} is placed at {node}, which is not in the road network")
         nodes = set(node_by_place.values())
         self._node_by_place = dict(node_by_place)
-        self._travel = {node: network.fastest_travel(node, nodes) for node in nodes}
+        self._paths = {node: network.fastest_paths(node, nodes) for node in nodes}
 
     def between(self, origin_id: str, destination_id: str) -> Travel | None:
         origin = self._node_by_place.get(origin_id)
         destination = self._node_by_place.get(destination_id)
         if origin is None or destination is None:
             return None
-        return self._travel[origin].get(destination)
+        return self._paths[origin].travel.get(destination)
+
+    def node_of(self, place_id: str) -> str:
+        return self._node_by_place[place_id]
+
+    def roads_between(self, origin_id: str, destination_id: str) -> tuple[Road, ...]:
+        """Return the roads behind `between`, for a pair that has a path."""
+        paths = self._paths[self._node_by_place[origin_id]]
+        return paths.roads_to(self._node_by_place[destination_id])
 
     def is_located(self, place_id: str) -> bool:
         return place_id in self._node_by_place

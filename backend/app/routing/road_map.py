@@ -53,10 +53,10 @@ class RoadMap:
     roads: tuple[MappedRoad, ...]
 
     def network(self) -> RoadNetwork:
-        """Return the roads with distances in kilometres and durations in minutes."""
+        """Return the roads in kilometres and minutes. A road's `id` is its position in `roads`."""
         return RoadNetwork(
-            Road(r.origin, r.destination, r.kilometres, 60 * r.kilometres / r.speed)
-            for r in self.roads
+            Road(r.origin, r.destination, r.kilometres, 60 * r.kilometres / r.speed, id=index)
+            for index, r in enumerate(self.roads)
         )
 
     def nearest_junction(self, location: Location) -> tuple[str, float]:

@@ -268,3 +268,35 @@ library. The scenario was also run in the browser.
 **Known defects:** none. Driving speeds are assumptions, and turn restrictions are ignored.
 
 **Next (Day 12):** the main Delhi scenario, with routes drawn on a map that works offline.
+
+## Day 12: routes on an offline map
+
+**Done**
+
+- Main demonstration scenario: 60 made-up orders and eight vans on real Delhi streets.
+- The streets each vehicle drives, taken from the planner's own road paths and checked every time.
+- A street map with a colour for each vehicle, numbered stops, the depot and unserved orders.
+- Narrow screens no longer scroll sideways.
+
+**Evidence:** 286 backend and 20 frontend tests pass; formatting, lint and type checks are clean.
+Every piece of every route is checked against the map file, including its one-way direction. In the
+browser, the page made no requests to other sites.
+
+**Result:** all methods serve all 60 orders with eight vans. By distance:
+
+| Method | Distance (km) | Planning time (ms) |
+|---|---|---|
+| Baseline | 108.88 | 3 |
+| Savings | 80.48 | 10 |
+| Savings with 2-opt | 78.50 | 21 |
+| Full improvement | 76.16 | 227 |
+
+**Preparation time:** loading the road map takes about 0.1 s and this scenario's travel costs about
+1 s, once at startup. Working out the streets to draw takes about 2 ms for each plan. Times are
+medians of three runs and vary with how busy the computer is.
+
+**Authored lines:** backend 2941, frontend 975, tests 2687 (backend 2315, frontend 372).
+
+**Known defects:** none. Where vehicles share a street, the last one drawn covers the others.
+
+**Next (Day 13):** a demand forecast with a simple moving average, tested in date order.

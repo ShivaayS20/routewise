@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { PlanRun, Scenario, ScenarioSummary } from "../types";
+import type { PlanRun, RoadMap, Scenario, ScenarioSummary } from "../types";
 import { App } from "./App";
 
 const scenario: Scenario = {
@@ -65,6 +65,7 @@ const run: PlanRun = {
   steps: [],
   seed: null,
   runtime_seconds: 0.002,
+  route_paths: null,
 };
 
 type Reply = () => Response | Promise<Response>;
@@ -129,22 +130,120 @@ it("loads the first scenario and shows a real plan", async () => {
   });
 });
 
+const delhi: Scenario = {
+  ...scenario,
+  coordinate_system: "geographic",
+  depot: { id: "depot", location: { x: 77.22, y: 28.63 } },
+  orders: scenario.orders.map((order, index) => ({
+    ...order,
+    location: { x: 77.22, y: 28.632 + index * 0.002 },
+  })),
+};
+const roadMap: RoadMap = {
+  attribution: "© OpenStreetMap contributors",
+  licence_url: "https://www.openstreetmap.org/copyright",
+  data_as_of: "2026-01-01T00:00:00Z",
+  bounding_box: [77.2, 28.6, 77.24, 28.65],
+  streets: [
+    {
+      kind: "primary",
+      line: [
+        [77.22, 28.63],
+        [77.22, 28.632],
+      ],
+    },
+    {
+      kind: "residential",
+      line: [
+        [77.22, 28.632],
+        [77.22, 28.634],
+      ],
+    },
+    {
+      kind: "residential",
+      line: [
+        [77.22, 28.634],
+        [77.21, 28.634],
+      ],
+    },
+  ],
+};
+const drawnRun: PlanRun = {
+  ...run,
+  route_paths: [
+    {
+      vehicle_id: "V1",
+      legs: [
+        [
+          [77.22, 28.63],
+          [77.22, 28.632],
+        ],
+        [
+          [77.22, 28.632],
+          [77.22, 28.63],
+        ],
+      ],
+    },
+  ],
+};
+const texts = (map: HTMLElement, selector: string) =>
+  [...map.querySelectorAll(selector)].map((element) => element.textContent);
+
+it("draws orders, then the planned route, using only the local service", async () => {
+  replies["/api/scenarios/two"] = json(delhi);
+  replies["/api/road-map"] = json(roadMap);
+  replies["/api/plans"] = json(drawnRun);
+  render(<App />);
+
+  const map = await screen.findByLabelText("Street map with routes");
+  expect(map.querySelectorAll(".map-street")).toHaveLength(2);
+  expect(map.querySelectorAll(".map-order")).toHaveLength(2);
+  expect(texts(map, ".map-depot")).toEqual(["D"]);
+  expect(map.querySelectorAll(".map-route")).toHaveLength(0);
+
+  await runPlanning();
+  await screen.findByLabelText("Plan summary");
+  expect(map.querySelectorAll(".map-route")).toHaveLength(1);
+  expect(texts(map, ".map-stop")).toEqual(["1"]);
+  expect(texts(map, ".map-unserved")).toEqual(["!"]);
+  expect(map.querySelectorAll(".map-order")).toHaveLength(0);
+  const legend = screen.getByLabelText("Map legend");
+  expect(legend).toHaveTextContent("V1");
+  expect(legend).toHaveTextContent("Unserved order");
+
+  expect(map.querySelectorAll("img")).toHaveLength(0);
+  expect(fetchMock.mock.calls.every(([url]) => url.startsWith("/api/"))).toBe(true);
+});
+
+it("still plans when the map cannot be loaded", async () => {
+  replies["/api/scenarios/two"] = json(delhi);
+  replies["/api/road-map"] = json({ detail: "No map." }, 500);
+  replies["/api/plans"] = json(drawnRun);
+  render(<App />);
+  expect(await screen.findByRole("alert")).toHaveTextContent("No map.");
+  await runPlanning();
+  expect(await screen.findByLabelText("Plan summary")).toBeInTheDocument();
+
+  replies["/api/road-map"] = json(roadMap);
+  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+  const map = await screen.findByLabelText("Street map with routes");
+  expect(texts(map, ".map-stop")).toEqual(["1"]);
+});
+
 it("credits the map data and shows kilometres only for scenarios on real roads", async () => {
-  replies["/api/scenarios/other"] = json({
-    ...scenario,
-    id: "other",
-    name: "Other",
-    coordinate_system: "geographic",
-  });
+  replies["/api/scenarios/other"] = json({ ...delhi, id: "other", name: "Other" });
+  replies["/api/road-map"] = json(roadMap);
   render(<App />);
   expect(await screen.findByRole("heading", { name: "Two orders" })).toBeInTheDocument();
   expect(screen.queryByText(/OpenStreetMap/)).not.toBeInTheDocument();
 
   await userEvent.selectOptions(screen.getByLabelText("Scenario"), "other");
-  expect(await screen.findByRole("link", { name: "© OpenStreetMap contributors" })).toHaveAttribute(
-    "href",
+  await screen.findByLabelText("Street map with routes");
+  const credits = screen.getAllByRole("link", { name: "© OpenStreetMap contributors" });
+  expect(credits.map((credit) => credit.getAttribute("href"))).toEqual([
     "https://www.openstreetmap.org/copyright",
-  );
+    "https://www.openstreetmap.org/copyright",
+  ]);
   expect(screen.getByText(/not live traffic/)).toBeInTheDocument();
   await runPlanning();
   expect(await screen.findByLabelText("Plan summary")).toHaveTextContent("Total distance12 km");

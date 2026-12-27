@@ -1,4 +1,4 @@
-import type { PlanRequest, PlanRun, Scenario, ScenarioSummary } from "../types";
+import type { PlanRequest, PlanRun, RoadMap, Scenario, ScenarioSummary } from "../types";
 
 export class ApiError extends Error {}
 
@@ -29,6 +29,8 @@ export const listScenarios = (signal: AbortSignal) =>
 
 export const getScenario = (id: string, signal: AbortSignal) =>
   request<Scenario>(`/scenarios/${encodeURIComponent(id)}`, { signal });
+
+export const getRoadMap = (signal: AbortSignal) => request<RoadMap>("/road-map", { signal });
 
 export const createPlan = (plan: PlanRequest, signal: AbortSignal) =>
   request<PlanRun>("/plans", {
