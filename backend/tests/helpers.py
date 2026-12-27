@@ -7,11 +7,13 @@ from app.domain.models import (
     CoordinateSystem,
     Depot,
     Location,
+    ObjectiveMode,
     Order,
     Route,
     Scenario,
     Vehicle,
 )
+from app.optimization.evaluation import Problem
 from app.routing.costs import PlanarCosts, Travel
 
 
@@ -48,7 +50,7 @@ def random_scenario(seed: int) -> Scenario:
     """Small scenarios with mixed fleets, tight windows and some unservable orders."""
     rng = Random(seed)
 
-    def order(index: int) -> Order:
+    def random_order(index: int) -> Order:
         opens = rng.uniform(0, 150)
         return Order(
             id=f"O{index}",
@@ -72,10 +74,33 @@ def random_scenario(seed: int) -> Scenario:
         starts_at=None,
         depot=Depot("depot", Location(0, 0)),
         vehicles=tuple(vehicle(index) for index in range(rng.randint(1, 5))),
-        orders=tuple(order(index) for index in range(rng.randint(1, 25))),
+        orders=tuple(random_order(index) for index in range(rng.randint(1, 25))),
     )
 
 
 def sequences(routes: Iterable[Route]) -> dict[str, str]:
     """Map each vehicle to its order IDs joined into one string."""
     return {route.vehicle_id: "".join(stop.order_id for stop in route.stops) for route in routes}
+
+
+def order(
+    order_id: str,
+    x: float,
+    y: float,
+    demand: float = 1,
+    window: tuple[float, float] = (0, 100),
+) -> Order:
+    return Order(order_id, Location(x, y), demand, *window, service_duration=0)
+
+
+def problem_with_routes(
+    mode: ObjectiveMode, *routes: list[Order], vehicles: tuple[Vehicle, ...] = ()
+) -> tuple[Problem, list[Route]]:
+    """Build one route per vehicle. Vehicles default to capacity 10 and a shift of 0 to 100."""
+    vehicles = vehicles or tuple(Vehicle(f"V{i + 1}", 10, 0, 100) for i in range(len(routes)))
+    orders = tuple(order for route in routes for order in route)
+    scenario = replace(random_scenario(0), vehicles=vehicles, orders=orders)
+    problem = Problem(scenario, PlanarCosts(scenario), mode)
+    built = [problem.build(v, r) for v, r in zip(vehicles, routes, strict=False)]
+    assert all(built)
+    return problem, [route for route in built if route]

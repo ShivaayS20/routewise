@@ -23,10 +23,14 @@ class PlanarCosts:
         if scenario.coordinate_system is not CoordinateSystem.PLANAR:
             raise ValueError(f"scenario {scenario.id} does not use planar coordinates")
         depot = scenario.depot
-        self._points = {depot.id: (depot.location.x, depot.location.y)}
+        points = {depot.id: (depot.location.x, depot.location.y)}
         for order in scenario.orders:
-            self._points[order.id] = (order.location.x, order.location.y)
+            points[order.id] = (order.location.x, order.location.y)
+        self._travel: dict[tuple[str, str], Travel] = {}
+        for origin_id, origin in points.items():
+            for destination_id, destination in points.items():
+                length = dist(origin, destination)
+                self._travel[origin_id, destination_id] = Travel(length, length)
 
     def between(self, origin_id: str, destination_id: str) -> Travel:
-        length = dist(self._points[origin_id], self._points[destination_id])
-        return Travel(distance=length, duration=length)
+        return self._travel[origin_id, destination_id]

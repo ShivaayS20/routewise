@@ -49,6 +49,12 @@ def test_returns_nothing_when_no_vehicle_has_room(tiny: Scenario, best_tiny_plan
     assert insert_a(oversized, best_tiny_plan, ObjectiveMode.OPERATIONAL_DISTANCE) is None
 
 
+def test_can_be_told_not_to_open_a_vehicle(tiny: Scenario, best_tiny_plan: Plan) -> None:
+    problem = Problem(tiny, PlanarCosts(tiny), ObjectiveMode.OPERATIONAL_DISTANCE)
+    routes = {"V1": best_tiny_plan.routes[0]}
+    assert best_insertion(problem, routes, tiny.orders[0], may_open_vehicle=False) is None
+
+
 def test_most_constrained_order_comes_first(tiny: Scenario) -> None:
     ordered = sorted(tiny.orders, key=most_constrained_first)
     assert [order.id for order in ordered] == ["C", "B", "A"]

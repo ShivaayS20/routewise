@@ -59,17 +59,44 @@ best plan is 36.
 - With a mixed fleet, a joined route must fit at least one kind of vehicle.
 - Joins that save nothing are made only in Solomon mode or while there are more routes than
   vehicles, because then removing a route is worth it.
-- **More routes than vehicles:** routes with the most orders get vehicles first, each taking the
-  smallest that fits. Orders left over are inserted where they add least, hardest to place first.
-  Any that still do not fit are reported as unserved. Route elimination will run before this step.
-  *(planned)*
+- **More routes than vehicles:** surplus routes are eliminated first, whatever the goal. Routes with
+  the most orders then get vehicles first, each taking the smallest that fits. Orders left over are
+  inserted where they add least, hardest to place first. Any that still do not fit are reported as
+  unserved.
 
 This is a heuristic. On some small mixed-fleet scenarios it does worse than the baseline.
+
+## Vehicle elimination
+
+- Routes are tried with the fewest orders first, then the shortest, then by vehicle ID.
+- All orders of a route must fit into the other routes, hardest to place first, each where it adds
+  least. The result must also pass the plan validator. Otherwise nothing changes and the next route
+  is tried. The search starts again after every success.
+- In Solomon mode an elimination is accepted even if distance grows. In the operational modes the
+  number of vehicles is not part of the goal, so it must lower the cost.
+
+This finds good plans, not a proven minimum number of vehicles.
 
 ## 2-opt
 
 Each route repeatedly takes the feasible segment reversal that lowers its cost most, until none
 helps. Stops stay on their vehicle, so 2-opt cannot change the vehicle count or orders served.
+
+## Relocate and Or-opt
+
+- Relocate moves one order; Or-opt moves two or three consecutive orders in the same sequence. Both
+  work within and between routes and always apply the best move found.
+- In Solomon mode, a move that empties a vehicle beats any distance saving. In the operational modes,
+  a move may start using an idle vehicle if that lowers the cost.
+- The orders left behind must form a feasible route by themselves, even for moves within a route.
+- Hopeless moves are skipped without rebuilding the schedule. For each stop, the search knows the
+  latest service start that keeps the rest of the route on time. Every accepted move is still
+  rebuilt in full, and tests compare the result with a plain search that rebuilds everything.
+
+## Full improvement
+
+Elimination, 2-opt, relocate and Or-opt run in turn, repeating until none of them finds anything.
+Each accepted move improves the goal, so this always ends.
 
 ## Step records
 

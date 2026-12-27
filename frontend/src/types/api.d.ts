@@ -80,7 +80,7 @@ export interface components {
          * Algorithm
          * @enum {string}
          */
-        Algorithm: "nearest_feasible" | "clarke_wright" | "clarke_wright_two_opt";
+        Algorithm: "nearest_feasible" | "clarke_wright" | "clarke_wright_two_opt" | "clarke_wright_local_search";
         /**
          * CoordinateSystem
          * @enum {string}

@@ -7,7 +7,14 @@ from app.optimization.evaluation import MoveCounts, Problem, StepResult
 from app.optimization.savings import clarke_wright
 from app.routing.costs import PlanarCosts, TravelCosts
 from app.routing.road_network import Road, RoadCosts, RoadNetwork
-from tests.helpers import BlockedCosts, sequences, with_order, with_vehicles
+from tests.helpers import (
+    BlockedCosts,
+    order,
+    problem_with_routes,
+    sequences,
+    with_order,
+    with_vehicles,
+)
 
 DISTANCE = ObjectiveMode.OPERATIONAL_DISTANCE
 BENCHMARK = ObjectiveMode.VEHICLES_THEN_DISTANCE
@@ -95,3 +102,15 @@ def test_unservable_order_is_left_out(tiny: Scenario) -> None:
 def test_input_order_does_not_matter(tiny: Scenario) -> None:
     shuffled = replace(tiny, orders=tuple(reversed(tiny.orders)))
     assert solve(shuffled) == solve(tiny)
+
+
+def test_surplus_route_is_eliminated_when_that_serves_more_orders() -> None:
+    # Joining ends leaves A-C, P-Q and D for two vehicles. D fits nowhere else, and as the shortest
+    # route it would go unserved, but P-Q can move between A and C.
+    first = [order("A", 0, 20, demand=2, window=(0, 20)), order("C", 0, 20, 2, (40, 100))]
+    second = [order("P", 0, 10, demand=2, window=(30, 30)), order("Q", 0, 11, 2, (31, 31))]
+    third = [order("D", 0, -10, demand=9)]
+    problem, _ = problem_with_routes(DISTANCE, first, second, third)
+    fleet = problem.scenario.vehicles[:2]
+    problem = Problem(replace(problem.scenario, vehicles=fleet), problem.costs, DISTANCE)
+    assert sorted(sequences(clarke_wright(problem).routes).values()) == ["APQC", "D"]

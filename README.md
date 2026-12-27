@@ -3,9 +3,9 @@
 A constraint-aware delivery planning and route optimisation platform that combines demand
 planning, real road-network travel costs and benchmarked optimisation algorithms.
 
-**Status:** in development. Three planning methods run from the browser on a tiny test scenario:
-a baseline, Clarke–Wright savings, and savings with 2-opt. Real roads, benchmarks and the map are
-still to come. See the [progress log](docs/progress.md).
+**Status:** in development. Four planning methods run from the browser on a tiny test scenario:
+a baseline, Clarke–Wright savings, savings with 2-opt, and savings with vehicle elimination and full
+local search. Real roads, benchmarks and the map are still to come. See the [progress log](docs/progress.md).
 
 ## Development
 

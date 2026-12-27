@@ -1,4 +1,7 @@
+from dataclasses import replace
+
 from app.domain.models import ObjectiveMode, Order, Route, Vehicle
+from app.optimization.elimination import reduce_routes
 from app.optimization.evaluation import MoveCounts, Problem, StepResult
 from app.optimization.insertion import best_insertion, most_constrained_first
 from app.routing.costs import Travel
@@ -40,8 +43,10 @@ def clarke_wright(problem: Problem) -> StepResult:
             for order in joined:
                 sequence_of[order.id] = joined
 
-    sequences = {id(sequence): sequence for sequence in sequence_of.values()}
-    routes = _assign_vehicles(problem, list(sequences.values()))
+    sequences = list({id(sequence): sequence for sequence in sequence_of.values()}.values())
+    if len(sequences) > len(problem.scenario.vehicles):
+        sequences = _reduce_to_fleet_size(problem, kinds, sequences)
+    routes = _assign_vehicles(problem, sequences)
     return StepResult(routes, MoveCounts(attempted, accepted))
 
 
@@ -68,6 +73,28 @@ def _savings(problem: Problem, order_ids: list[str]) -> list[tuple[float, str, s
 
 def _fits_any(problem: Problem, vehicles: list[Vehicle], sequence: Sequence) -> bool:
     return any(problem.build(vehicle, sequence) for vehicle in vehicles)
+
+
+def _reduce_to_fleet_size(
+    problem: Problem, kinds: list[Vehicle], sequences: list[Sequence]
+) -> list[Sequence]:
+    """Eliminate surplus routes, pretending meanwhile that each has a vehicle of its own."""
+    smallest_first = sorted(kinds, key=lambda vehicle: vehicle.capacity)
+    routes: list[Route] = []
+    vehicles: list[Vehicle] = []
+    for index, sequence in enumerate(sequences):
+        for kind in smallest_first:
+            vehicle = replace(kind, id=f"surplus-{index}")
+            if route := problem.build(vehicle, sequence):
+                routes.append(route)
+                vehicles.append(vehicle)
+                break
+    enlarged = Problem(
+        replace(problem.scenario, vehicles=tuple(vehicles)), problem.costs, problem.mode
+    )
+    target = len(problem.scenario.vehicles)
+    reduced = reduce_routes(enlarged, routes, at_any_cost=True, target=target)
+    return [enlarged.orders_on(route) for route in reduced.routes]
 
 
 def _assign_vehicles(problem: Problem, sequences: list[Sequence]) -> list[Route]:

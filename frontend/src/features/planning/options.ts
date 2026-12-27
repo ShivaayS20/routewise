@@ -22,6 +22,11 @@ export const METHODS: readonly Option<Algorithm>[] = [
     label: "Clarke–Wright savings with 2-opt",
     hint: "Joins trips by savings, then reverses parts of each route where that helps.",
   },
+  {
+    value: "clarke_wright_local_search",
+    label: "Clarke–Wright savings with full improvement",
+    hint: "Also empties vehicles that are not needed and moves orders to better places.",
+  },
 ];
 
 export const GOALS: readonly Option<ObjectiveMode>[] = [

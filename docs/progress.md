@@ -136,3 +136,33 @@ served fewer orders. On one 100-order scenario with a long day it used 9 vehicle
 **Known defects:** none.
 
 **Next (Day 7):** vehicle elimination, relocate and Or-opt.
+
+## Day 7: vehicle elimination, relocate and Or-opt
+
+**Done**
+
+- Vehicle elimination that undoes failed attempts and moves on to the next route.
+- Relocate and Or-opt, within and between routes.
+- A method that repeats all improvement steps until none helps, available in the interface.
+- Surplus Clarke–Wright routes are now eliminated before orders are left unserved.
+
+**Evidence:** 206 backend and 17 frontend tests pass; formatting, lint and type checks are clean.
+Relocate and Or-opt results were compared with a search that rebuilds every candidate route.
+
+**Informal comparison, not a benchmark:** three generated 100-order scenarios in Solomon mode.
+
+| Scenario | Vehicles, 2-opt only | Vehicles, full improvement | Time |
+| --- | --- | --- | --- |
+| Tight windows | 22 | 15 | 0.3 s |
+| Wide windows | 14 | 13 | 0.6 s |
+| Long day | 9 | 4 | 1.5 s |
+
+Total distance also fell slightly in all three. With the route-time goal, the long-day scenario took
+6.4 s.
+
+**Authored lines:** backend 1452, frontend 674, tests 1756 (backend 1496, frontend 260).
+
+**Known defects:** none. On 300 small random scenarios with the distance goal, the full method still
+did worse than the baseline on 37, serving fewer orders in 6 of them.
+
+**Next (Day 8):** Solomon benchmark parser and data.

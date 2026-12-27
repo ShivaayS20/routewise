@@ -46,3 +46,22 @@ def test_invalid_solver_output_is_rejected(tiny: Scenario, monkeypatch: pytest.M
             tiny, PlanarCosts(tiny), Algorithm.NEAREST_FEASIBLE, ObjectiveMode.OPERATIONAL_DISTANCE
         )
     assert [violation.code for violation in caught.value.violations] == [ViolationCode.MISREPORTED]
+
+
+def test_full_local_search_repeats_until_every_step_has_nothing_left() -> None:
+    repeated = 0
+    for seed in range(60):
+        scenario = random_scenario(seed)
+        costs = PlanarCosts(scenario)
+        algorithm = Algorithm.CLARKE_WRIGHT_LOCAL_SEARCH
+        steps = run_planner(scenario, costs, algorithm, ObjectiveMode.OPERATIONAL_DURATION).steps
+        assert [step.name for step in steps[:5]] == [
+            "clarke_wright",
+            "eliminate_vehicles",
+            "two_opt",
+            "relocate",
+            "or_opt",
+        ]
+        assert all(step.moves and step.moves.accepted == 0 for step in steps[-3:])
+        repeated += len(steps) > 5
+    assert repeated > 0
