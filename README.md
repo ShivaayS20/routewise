@@ -5,7 +5,8 @@ planning, real road-network travel costs and benchmarked optimisation algorithms
 
 **Status:** in development. Four planning methods run from the browser on a tiny test scenario:
 a baseline, Clarke–Wright savings, savings with 2-opt, and savings with vehicle elimination and full
-local search. Real roads, benchmarks and the map are still to come. See the [progress log](docs/progress.md).
+local search. They also run on 12 public Solomon benchmark instances. Real roads and the map are
+still to come. See the [progress log](docs/progress.md).
 
 ## Development
 
@@ -45,6 +46,17 @@ Interactive API documentation is at <http://127.0.0.1:8000/docs>.
 
 After changing an API model, run `.venv\Scripts\python -m app.export_openapi` in `backend` and
 `npm run types` in `frontend`. A backend test fails if this is forgotten.
+
+### Benchmarks
+
+From `backend`, run every method on the bundled Solomon instances:
+
+```powershell
+.venv\Scripts\python -m app.benchmarks.runner
+```
+
+This replaces `data/benchmarks/results/solomon.json`. Add instance names, such as `C101 R112`, to run
+only those without saving. See the [data source](backend/data/benchmarks/solomon/SOURCE.md).
 
 ## Documentation
 

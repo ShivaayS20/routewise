@@ -166,3 +166,34 @@ Total distance also fell slightly in all three. With the route-time goal, the lo
 did worse than the baseline on 37, serving fewer orders in 6 of them.
 
 **Next (Day 8):** Solomon benchmark parser and data.
+
+## Day 8: Solomon benchmark
+
+**Done**
+
+- Parser for Solomon's file format that reports the line and reason when a file is malformed.
+- Twelve of the 56 public 100-customer instances, two from each group, with their source recorded.
+- Benchmark runner that saves every method's result, steps, routes and runtime as JSON.
+
+**Evidence:** 236 backend and 17 frontend tests pass; formatting, lint and type checks are clean. The
+parser reads all 56 original instances. A separate script that shares no code with the application
+confirmed the routes and distances of all 48 saved results. Two full runs gave identical results
+apart from runtimes.
+
+**Totals over the 12 instances**
+
+| Method | Instances fully served | Customers served | Vehicles | Distance | Slowest run |
+| --- | --- | --- | --- | --- | --- |
+| Baseline | 10 | 1177 of 1200 | 179 | 21480.61 | 0.02 s |
+| Savings | 12 | 1200 | 160 | 14753.79 | 0.05 s |
+| Savings with 2-opt | 12 | 1200 | 160 | 14618.01 | 0.13 s |
+| Savings with full improvement | 12 | 1200 | 102 | 13795.75 | 1.58 s |
+
+The baseline's vehicles and distance are for fewer customers. On C104, C204 and RC208, full
+improvement uses fewer vehicles than savings with 2-opt but drives further, as the objective allows.
+
+**Authored lines:** backend 1672, frontend 674, tests 1899 (backend 1639, frontend 260).
+
+**Known defects:** none.
+
+**Next (Day 9):** OR-Tools comparison.

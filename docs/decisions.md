@@ -127,6 +127,18 @@ it alone, the reason is `no_feasible_insertion`: the finished routes had no room
 the reason names the limit: `capacity`, `time_window`, `shift` or `unreachable`. If vehicles fail
 for different reasons, a time or path limit is reported ahead of capacity.
 
+## Solomon benchmark
+
+- Instance files are kept byte for byte, and each result records its file's SHA-256.
+- Distances are Euclidean in double precision and never rounded. One unit of distance takes one unit
+  of time.
+- The depot's time window is every vehicle's shift. All vehicles may be used.
+- Files are rejected when a value is missing or not a number, customers are not numbered in order,
+  or the depot has demand or service time.
+- Methods run one at a time and have no time limit, since each stops by itself. They use no random
+  numbers, so only the runtimes differ between runs.
+- Gaps to published results are not reported yet.
+
 ## OR-Tools comparison *(planned)*
 
 Travel times are rounded up so that rounding cannot hide a late arrival.
