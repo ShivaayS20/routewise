@@ -1,0 +1,21 @@
+{
+  "objective_mode": "vehicles_then_distance",
+  "source": "J. Sentuc, T. Cazenave and J.-Y. Lucas, \"Generalized Nested Rollout Policy Adaptation with Dynamic Bias for Vehicle Routing\", arXiv:2111.06928, Table 1, column \"Best Known\"",
+  "url": "https://arxiv.org/abs/2111.06928",
+  "accessed": "2026-12-27",
+  "distance_decimals": 2,
+  "results": {
+    "C101": {"vehicles": 10, "distance": 828.94},
+    "C104": {"vehicles": 10, "distance": 824.78},
+    "C201": {"vehicles": 3, "distance": 591.56},
+    "C204": {"vehicles": 3, "distance": 590.60},
+    "R101": {"vehicles": 19, "distance": 1650.80},
+    "R112": {"vehicles": 9, "distance": 982.14},
+    "R201": {"vehicles": 4, "distance": 1252.37},
+    "R211": {"vehicles": 2, "distance": 885.71},
+    "RC101": {"vehicles": 14, "distance": 1696.95},
+    "RC108": {"vehicles": 10, "distance": 1139.82},
+    "RC201": {"vehicles": 4, "distance": 1406.94},
+    "RC208": {"vehicles": 3, "distance": 828.14}
+  }
+}

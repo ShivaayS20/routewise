@@ -3,6 +3,7 @@
  "distances": "Euclidean, double precision, not rounded",
  "python": "3.13.5",
  "machine": "Windows AMD64",
+ "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
  "runs": [
   {
    "instance": "C101",
@@ -18,7 +19,12 @@
     "distance": 1870.6937996225547,
     "duration": 18541.889320185033
    },
-   "runtime_seconds": 0.013610500001959736,
+   "runtime_seconds": 0.013726400000450667,
+   "repeated_runtimes_seconds": [
+    0.013328100001672283,
+    0.013726400000450667,
+    0.014097500003117602
+   ],
    "steps": [
     {
      "name": "nearest_feasible",
@@ -31,7 +37,7 @@
       "duration": 18541.889320185033
      },
      "moves": null,
-     "runtime_seconds": 0.013610500001959736
+     "runtime_seconds": 0.013328100001672283
     }
    ],
    "routes": [
@@ -193,7 +199,12 @@
     "distance": 930.1213683043276,
     "duration": 11348.924807785952
    },
-   "runtime_seconds": 0.021495199998753378,
+   "runtime_seconds": 0.01895959999819752,
+   "repeated_runtimes_seconds": [
+    0.019403599995712284,
+    0.01796489999833284,
+    0.01895959999819752
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -209,7 +220,7 @@
       "attempted": 269,
       "accepted": 88
      },
-     "runtime_seconds": 0.021495199998753378
+     "runtime_seconds": 0.019403599995712284
     }
    ],
    "routes": [
@@ -353,7 +364,12 @@
     "distance": 930.1213683043276,
     "duration": 11348.924807785952
    },
-   "runtime_seconds": 0.023860299999796553,
+   "runtime_seconds": 0.023665799999434967,
+   "repeated_runtimes_seconds": [
+    0.023665799999434967,
+    0.02476849999948172,
+    0.021530400001211092
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -369,7 +385,7 @@
       "attempted": 269,
       "accepted": 88
      },
-     "runtime_seconds": 0.01987829999779933
+     "runtime_seconds": 0.020413899997947738
     },
     {
      "name": "two_opt",
@@ -391,7 +407,7 @@
       "attempted": 394,
       "accepted": 0
      },
-     "runtime_seconds": 0.003982000001997221
+     "runtime_seconds": 0.003251900001487229
     }
    ],
    "routes": [
@@ -535,7 +551,12 @@
     "distance": 828.936866942834,
     "duration": 9828.936866942835
    },
-   "runtime_seconds": 0.2871930000001157,
+   "runtime_seconds": 0.274430300007225,
+   "repeated_runtimes_seconds": [
+    0.26127480000286596,
+    0.3003436000144575,
+    0.274430300007225
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -551,7 +572,7 @@
       "attempted": 269,
       "accepted": 88
      },
-     "runtime_seconds": 0.020408700002008118
+     "runtime_seconds": 0.019945299995015375
     },
     {
      "name": "eliminate_vehicles",
@@ -573,7 +594,7 @@
       "attempted": 12,
       "accepted": 1
      },
-     "runtime_seconds": 0.027457399999548215
+     "runtime_seconds": 0.027210000000195578
     },
     {
      "name": "two_opt",
@@ -595,7 +616,7 @@
       "attempted": 430,
       "accepted": 0
      },
-     "runtime_seconds": 0.0039021999982651323
+     "runtime_seconds": 0.004580800006806385
     },
     {
      "name": "relocate",
@@ -617,7 +638,7 @@
       "attempted": 19600,
       "accepted": 3
      },
-     "runtime_seconds": 0.0805703000005451
+     "runtime_seconds": 0.0733953000017209
     },
     {
      "name": "or_opt",
@@ -639,7 +660,7 @@
       "attempted": 26154,
       "accepted": 2
      },
-     "runtime_seconds": 0.0945977999981551
+     "runtime_seconds": 0.0873074999981327
     },
     {
      "name": "eliminate_vehicles",
@@ -661,7 +682,7 @@
       "attempted": 10,
       "accepted": 0
      },
-     "runtime_seconds": 0.007931600001029437
+     "runtime_seconds": 0.007219300001452211
     },
     {
      "name": "two_opt",
@@ -683,7 +704,7 @@
       "attempted": 463,
       "accepted": 0
      },
-     "runtime_seconds": 0.006230599999980768
+     "runtime_seconds": 0.00405250000039814
     },
     {
      "name": "relocate",
@@ -705,7 +726,7 @@
       "attempted": 10800,
       "accepted": 0
      },
-     "runtime_seconds": 0.046094400000583846
+     "runtime_seconds": 0.03756409999914467
     }
    ],
    "routes": [
@@ -845,7 +866,12 @@
     "distance": 1702.6253654840796,
     "duration": 15622.160213646894
    },
-   "runtime_seconds": 0.013666799997736234,
+   "runtime_seconds": 0.010909999997238629,
+   "repeated_runtimes_seconds": [
+    0.010909999997238629,
+    0.010669399998732843,
+    0.011035600000468548
+   ],
    "steps": [
     {
      "name": "nearest_feasible",
@@ -858,7 +884,7 @@
       "duration": 15622.160213646894
      },
      "moves": null,
-     "runtime_seconds": 0.013666799997736234
+     "runtime_seconds": 0.010909999997238629
     }
    ],
    "routes": [
@@ -1008,7 +1034,12 @@
     "distance": 995.1274671811422,
     "duration": 11604.41223628592
    },
-   "runtime_seconds": 0.0238346999976784,
+   "runtime_seconds": 0.02648149999731686,
+   "repeated_runtimes_seconds": [
+    0.02409790000092471,
+    0.02648149999731686,
+    0.03125960000033956
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -1024,7 +1055,7 @@
       "attempted": 306,
       "accepted": 87
      },
-     "runtime_seconds": 0.0238346999976784
+     "runtime_seconds": 0.02409790000092471
     }
    ],
    "routes": [
@@ -1170,7 +1201,12 @@
     "distance": 969.9458841716848,
     "duration": 12043.90479938905
    },
-   "runtime_seconds": 0.03257039999880362,
+   "runtime_seconds": 0.0305099999968661,
+   "repeated_runtimes_seconds": [
+    0.030840300001727883,
+    0.0305099999968661,
+    0.028422400006093085
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -1186,7 +1222,7 @@
       "attempted": 306,
       "accepted": 87
      },
-     "runtime_seconds": 0.023187099999631755
+     "runtime_seconds": 0.021522900002310053
     },
     {
      "name": "two_opt",
@@ -1208,7 +1244,7 @@
       "attempted": 591,
       "accepted": 7
      },
-     "runtime_seconds": 0.009383299999171868
+     "runtime_seconds": 0.00931739999941783
     }
    ],
    "routes": [
@@ -1354,7 +1390,12 @@
     "distance": 1014.5768471985014,
     "duration": 10587.205461394533
    },
-   "runtime_seconds": 0.5700539000026765,
+   "runtime_seconds": 0.5499921000082395,
+   "repeated_runtimes_seconds": [
+    0.5738226000103168,
+    0.5499921000082395,
+    0.5432383999941521
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -1370,7 +1411,7 @@
       "attempted": 306,
       "accepted": 87
      },
-     "runtime_seconds": 0.021548699998675147
+     "runtime_seconds": 0.020061100003658794
     },
     {
      "name": "eliminate_vehicles",
@@ -1392,7 +1433,7 @@
       "attempted": 18,
       "accepted": 3
      },
-     "runtime_seconds": 0.04516420000072685
+     "runtime_seconds": 0.042071299998497125
     },
     {
      "name": "two_opt",
@@ -1414,7 +1455,7 @@
       "attempted": 682,
       "accepted": 4
      },
-     "runtime_seconds": 0.011605700001382502
+     "runtime_seconds": 0.011863400002766866
     },
     {
      "name": "relocate",
@@ -1436,7 +1477,7 @@
       "attempted": 58095,
       "accepted": 13
      },
-     "runtime_seconds": 0.23864379999940866
+     "runtime_seconds": 0.2311113999967347
     },
     {
      "name": "or_opt",
@@ -1458,7 +1499,7 @@
       "attempted": 18110,
       "accepted": 0
      },
-     "runtime_seconds": 0.057480700001178775
+     "runtime_seconds": 0.05885410000337288
     },
     {
      "name": "eliminate_vehicles",
@@ -1480,7 +1521,7 @@
       "attempted": 10,
       "accepted": 0
      },
-     "runtime_seconds": 0.017554799997014925
+     "runtime_seconds": 0.018529400003899354
     },
     {
      "name": "two_opt",
@@ -1502,7 +1543,7 @@
       "attempted": 500,
       "accepted": 1
      },
-     "runtime_seconds": 0.007574200000817655
+     "runtime_seconds": 0.008800499999779277
     },
     {
      "name": "relocate",
@@ -1524,7 +1565,7 @@
       "attempted": 20687,
       "accepted": 3
      },
-     "runtime_seconds": 0.07721160000073723
+     "runtime_seconds": 0.07693070000095759
     },
     {
      "name": "or_opt",
@@ -1546,7 +1587,7 @@
       "attempted": 18110,
       "accepted": 0
      },
-     "runtime_seconds": 0.05833780000102706
+     "runtime_seconds": 0.07270129999960773
     },
     {
      "name": "eliminate_vehicles",
@@ -1568,7 +1609,7 @@
       "attempted": 10,
       "accepted": 0
      },
-     "runtime_seconds": 0.027319900000293273
+     "runtime_seconds": 0.02613280000514351
     },
     {
      "name": "two_opt",
@@ -1590,7 +1631,7 @@
       "attempted": 456,
       "accepted": 0
      },
-     "runtime_seconds": 0.007612500001414446
+     "runtime_seconds": 0.006766599995899014
     }
    ],
    "routes": [
@@ -1730,7 +1771,12 @@
     "distance": 1880.4681301128176,
     "duration": 37269.476603509116
    },
-   "runtime_seconds": 0.013784899998427136,
+   "runtime_seconds": 0.013305000000400469,
+   "repeated_runtimes_seconds": [
+    0.013190300000132993,
+    0.013305000000400469,
+    0.014451000002736691
+   ],
    "steps": [
     {
      "name": "nearest_feasible",
@@ -1743,7 +1789,7 @@
       "duration": 37269.476603509116
      },
      "moves": null,
-     "runtime_seconds": 0.013784899998427136
+     "runtime_seconds": 0.013190300000132993
     }
    ],
    "routes": [
@@ -1893,7 +1939,12 @@
     "distance": 751.8195661323308,
     "duration": 18319.559987105156
    },
-   "runtime_seconds": 0.029010799997195136,
+   "runtime_seconds": 0.021894600002269726,
+   "repeated_runtimes_seconds": [
+    0.02218680000078166,
+    0.020727299997815862,
+    0.021894600002269726
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -1909,7 +1960,7 @@
       "attempted": 156,
       "accepted": 94
      },
-     "runtime_seconds": 0.029010799997195136
+     "runtime_seconds": 0.02218680000078166
     }
    ],
    "routes": [
@@ -2041,7 +2092,12 @@
     "distance": 751.8195661323308,
     "duration": 18319.559987105156
    },
-   "runtime_seconds": 0.04571199999918463,
+   "runtime_seconds": 0.04596609999862267,
+   "repeated_runtimes_seconds": [
+    0.04596609999862267,
+    0.046355899998161476,
+    0.045576800002891105
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -2057,7 +2113,7 @@
       "attempted": 156,
       "accepted": 94
      },
-     "runtime_seconds": 0.021963399998639943
+     "runtime_seconds": 0.020864300000539515
     },
     {
      "name": "two_opt",
@@ -2079,7 +2135,7 @@
       "attempted": 1251,
       "accepted": 0
      },
-     "runtime_seconds": 0.023748600000544684
+     "runtime_seconds": 0.025101799998083152
     }
    ],
    "routes": [
@@ -2211,7 +2267,12 @@
     "distance": 591.5565566715014,
     "duration": 9591.556556671501
    },
-   "runtime_seconds": 0.22385040000153822,
+   "runtime_seconds": 0.2755046000020229,
+   "repeated_runtimes_seconds": [
+    0.22341879998566583,
+    0.2755046000020229,
+    0.47659929998917505
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -2227,7 +2288,7 @@
       "attempted": 156,
       "accepted": 94
      },
-     "runtime_seconds": 0.021154599999135826
+     "runtime_seconds": 0.022902299999259412
     },
     {
      "name": "eliminate_vehicles",
@@ -2249,7 +2310,7 @@
       "attempted": 6,
       "accepted": 3
      },
-     "runtime_seconds": 0.044272500002989545
+     "runtime_seconds": 0.046068699994066264
     },
     {
      "name": "two_opt",
@@ -2271,7 +2332,7 @@
       "attempted": 1619,
       "accepted": 0
      },
-     "runtime_seconds": 0.03833200000008219
+     "runtime_seconds": 0.03665049999835901
     },
     {
      "name": "relocate",
@@ -2293,7 +2354,7 @@
       "attempted": 10100,
       "accepted": 0
      },
-     "runtime_seconds": 0.04115059999821824
+     "runtime_seconds": 0.040227699995739385
     },
     {
      "name": "or_opt",
@@ -2315,7 +2376,7 @@
       "attempted": 19006,
       "accepted": 0
      },
-     "runtime_seconds": 0.07894070000111242
+     "runtime_seconds": 0.07756959999824176
     }
    ],
    "routes": [
@@ -2441,7 +2502,12 @@
     "distance": 1446.7315127940308,
     "duration": 25539.2469849357
    },
-   "runtime_seconds": 0.01426280000305269,
+   "runtime_seconds": 0.01598220000596484,
+   "repeated_runtimes_seconds": [
+    0.01343260000430746,
+    0.019983199999842327,
+    0.01598220000596484
+   ],
    "steps": [
     {
      "name": "nearest_feasible",
@@ -2454,7 +2520,7 @@
       "duration": 25539.2469849357
      },
      "moves": null,
-     "runtime_seconds": 0.01426280000305269
+     "runtime_seconds": 0.01343260000430746
     }
    ],
    "routes": [
@@ -2592,7 +2658,12 @@
     "distance": 712.8283360435739,
     "duration": 11965.575535725337
    },
-   "runtime_seconds": 0.025839000001724344,
+   "runtime_seconds": 0.02811189999920316,
+   "repeated_runtimes_seconds": [
+    0.03474350000033155,
+    0.02811189999920316,
+    0.025894299993524328
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -2608,7 +2679,7 @@
       "attempted": 128,
       "accepted": 96
      },
-     "runtime_seconds": 0.025839000001724344
+     "runtime_seconds": 0.03474350000033155
     }
    ],
    "routes": [
@@ -2736,7 +2807,12 @@
     "distance": 673.2268274563557,
     "duration": 12060.168550864246
    },
-   "runtime_seconds": 0.12789759999941452,
+   "runtime_seconds": 0.12724799999705283,
+   "repeated_runtimes_seconds": [
+    0.1364707999964594,
+    0.12724799999705283,
+    0.12232339999900432
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -2752,7 +2828,7 @@
       "attempted": 128,
       "accepted": 96
      },
-     "runtime_seconds": 0.021822099999553757
+     "runtime_seconds": 0.02295869999943534
     },
     {
      "name": "two_opt",
@@ -2774,7 +2850,7 @@
       "attempted": 3468,
       "accepted": 8
      },
-     "runtime_seconds": 0.10607549999986077
+     "runtime_seconds": 0.11351209999702405
     }
    ],
    "routes": [
@@ -2902,7 +2978,12 @@
     "distance": 813.1692929089894,
     "duration": 10046.65648298268
    },
-   "runtime_seconds": 0.7676555000034568,
+   "runtime_seconds": 0.787867200015171,
+   "repeated_runtimes_seconds": [
+    0.8141652999765938,
+    0.787867200015171,
+    0.7869254999895929
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -2918,7 +2999,7 @@
       "attempted": 128,
       "accepted": 96
      },
-     "runtime_seconds": 0.023116200001823017
+     "runtime_seconds": 0.025634700003138278
     },
     {
      "name": "eliminate_vehicles",
@@ -2940,7 +3021,7 @@
       "attempted": 4,
       "accepted": 1
      },
-     "runtime_seconds": 0.07568620000165538
+     "runtime_seconds": 0.07959129999653669
     },
     {
      "name": "two_opt",
@@ -2962,7 +3043,7 @@
       "attempted": 5350,
       "accepted": 7
      },
-     "runtime_seconds": 0.1764124000001175
+     "runtime_seconds": 0.1993391999931191
     },
     {
      "name": "relocate",
@@ -2984,7 +3065,7 @@
       "attempted": 84424,
       "accepted": 12
      },
-     "runtime_seconds": 0.3420319999968342
+     "runtime_seconds": 0.3592209999987972
     },
     {
      "name": "or_opt",
@@ -3006,7 +3087,7 @@
       "attempted": 19006,
       "accepted": 0
      },
-     "runtime_seconds": 0.08690350000324543
+     "runtime_seconds": 0.0847968999951263
     },
     {
      "name": "eliminate_vehicles",
@@ -3028,7 +3109,7 @@
       "attempted": 3,
       "accepted": 0
      },
-     "runtime_seconds": 0.006895099999383092
+     "runtime_seconds": 0.007848199995351024
     },
     {
      "name": "two_opt",
@@ -3050,7 +3131,7 @@
       "attempted": 1618,
       "accepted": 0
      },
-     "runtime_seconds": 0.056610100000398234
+     "runtime_seconds": 0.05773399999452522
     }
    ],
    "routes": [
@@ -3176,7 +3257,12 @@
     "distance": 1758.0593029330876,
     "duration": 4730.685049885182
    },
-   "runtime_seconds": 0.014633999999205116,
+   "runtime_seconds": 0.016898599998967256,
+   "repeated_runtimes_seconds": [
+    0.016898599998967256,
+    0.016155700002855156,
+    0.01839319999999134
+   ],
    "steps": [
     {
      "name": "nearest_feasible",
@@ -3189,7 +3275,7 @@
       "duration": 4730.685049885182
      },
      "moves": null,
-     "runtime_seconds": 0.014633999999205116
+     "runtime_seconds": 0.016898599998967256
     }
    ],
    "routes": [
@@ -3342,7 +3428,12 @@
     "distance": 1920.1045288244698,
     "duration": 4591.179501385253
    },
-   "runtime_seconds": 0.05253359999915119,
+   "runtime_seconds": 0.04997410000214586,
+   "repeated_runtimes_seconds": [
+    0.04997410000214586,
+    0.0469879000011133,
+    0.05062709999765502
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -3358,7 +3449,7 @@
       "attempted": 1350,
       "accepted": 69
      },
-     "runtime_seconds": 0.05253359999915119
+     "runtime_seconds": 0.04997410000214586
     }
    ],
    "routes": [
@@ -3528,7 +3619,12 @@
     "distance": 1920.1045288244698,
     "duration": 4591.179501385253
    },
-   "runtime_seconds": 0.042383399999380345,
+   "runtime_seconds": 0.04442099999869242,
+   "repeated_runtimes_seconds": [
+    0.04777969999850029,
+    0.042429299996001646,
+    0.04442099999869242
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -3544,7 +3640,7 @@
       "attempted": 1350,
       "accepted": 69
      },
-     "runtime_seconds": 0.04132699999900069
+     "runtime_seconds": 0.046462699996482115
     },
     {
      "name": "two_opt",
@@ -3566,7 +3662,7 @@
       "attempted": 158,
       "accepted": 0
      },
-     "runtime_seconds": 0.0010564000003796536
+     "runtime_seconds": 0.001317000002018176
     }
    ],
    "routes": [
@@ -3736,7 +3832,12 @@
     "distance": 1793.500693247519,
     "duration": 3877.238876143297
    },
-   "runtime_seconds": 0.32314570000380627,
+   "runtime_seconds": 0.41121539999585366,
+   "repeated_runtimes_seconds": [
+    0.3507078999973601,
+    0.41479449999314966,
+    0.41121539999585366
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -3752,7 +3853,7 @@
       "attempted": 1350,
       "accepted": 69
      },
-     "runtime_seconds": 0.04213539999909699
+     "runtime_seconds": 0.04160740000224905
     },
     {
      "name": "eliminate_vehicles",
@@ -3774,7 +3875,7 @@
       "attempted": 29,
       "accepted": 4
      },
-     "runtime_seconds": 0.047599900000932394
+     "runtime_seconds": 0.047469199998886324
     },
     {
      "name": "two_opt",
@@ -3796,7 +3897,7 @@
       "attempted": 196,
       "accepted": 0
      },
-     "runtime_seconds": 0.0011590000030992087
+     "runtime_seconds": 0.001164599998446647
     },
     {
      "name": "relocate",
@@ -3818,7 +3919,7 @@
       "attempted": 30050,
       "accepted": 8
      },
-     "runtime_seconds": 0.13645309999992605
+     "runtime_seconds": 0.13327019999996992
     },
     {
      "name": "or_opt",
@@ -3840,7 +3941,7 @@
       "attempted": 16108,
       "accepted": 0
      },
-     "runtime_seconds": 0.06627780000053463
+     "runtime_seconds": 0.0896296999999322
     },
     {
      "name": "eliminate_vehicles",
@@ -3862,7 +3963,7 @@
       "attempted": 21,
       "accepted": 0
      },
-     "runtime_seconds": 0.02827160000015283
+     "runtime_seconds": 0.03635239999857731
     },
     {
      "name": "two_opt",
@@ -3884,7 +3985,7 @@
       "attempted": 198,
       "accepted": 0
      },
-     "runtime_seconds": 0.0012489000000641681
+     "runtime_seconds": 0.001214399999298621
     }
    ],
    "routes": [
@@ -4046,7 +4147,12 @@
     "distance": 1351.137968374203,
     "duration": 2707.721359252514
    },
-   "runtime_seconds": 0.012422200001310557,
+   "runtime_seconds": 0.016347400000086054,
+   "repeated_runtimes_seconds": [
+    0.012076599996362347,
+    0.01788500000111526,
+    0.016347400000086054
+   ],
    "steps": [
     {
      "name": "nearest_feasible",
@@ -4059,7 +4165,7 @@
       "duration": 2707.721359252514
      },
      "moves": null,
-     "runtime_seconds": 0.012422200001310557
+     "runtime_seconds": 0.012076599996362347
     }
    ],
    "routes": [
@@ -4205,7 +4311,12 @@
     "distance": 1078.3740677163153,
     "duration": 2310.048060650793
    },
-   "runtime_seconds": 0.022502600000734674,
+   "runtime_seconds": 0.03170439999666996,
+   "repeated_runtimes_seconds": [
+    0.03170439999666996,
+    0.03217959999892628,
+    0.028311599999142345
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -4221,7 +4332,7 @@
       "attempted": 343,
       "accepted": 88
      },
-     "runtime_seconds": 0.022502600000734674
+     "runtime_seconds": 0.03170439999666996
     }
    ],
    "routes": [
@@ -4365,7 +4476,12 @@
     "distance": 1065.6784494021745,
     "duration": 2254.398592422698
    },
-   "runtime_seconds": 0.030131500003335532,
+   "runtime_seconds": 0.04899590000422904,
+   "repeated_runtimes_seconds": [
+    0.04899590000422904,
+    0.04565259999799309,
+    0.051091099994664546
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -4381,7 +4497,7 @@
       "attempted": 343,
       "accepted": 88
      },
-     "runtime_seconds": 0.0215983000016422
+     "runtime_seconds": 0.035968900003354065
     },
     {
      "name": "two_opt",
@@ -4403,7 +4519,7 @@
       "attempted": 548,
       "accepted": 7
      },
-     "runtime_seconds": 0.00853320000169333
+     "runtime_seconds": 0.013027000000874978
     }
    ],
    "routes": [
@@ -4547,7 +4663,12 @@
     "distance": 1003.2791554168798,
     "duration": 2157.3551468342503
    },
-   "runtime_seconds": 0.7022269000044616,
+   "runtime_seconds": 0.92071029998624,
+   "repeated_runtimes_seconds": [
+    0.92071029998624,
+    0.8833535999874584,
+    0.9246532000033767
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -4563,7 +4684,7 @@
       "attempted": 343,
       "accepted": 88
      },
-     "runtime_seconds": 0.020724600002722582
+     "runtime_seconds": 0.03335910000168951
     },
     {
      "name": "eliminate_vehicles",
@@ -4585,7 +4706,7 @@
       "attempted": 12,
       "accepted": 1
      },
-     "runtime_seconds": 0.026192000001174165
+     "runtime_seconds": 0.038355199998477474
     },
     {
      "name": "two_opt",
@@ -4607,7 +4728,7 @@
       "attempted": 599,
       "accepted": 5
      },
-     "runtime_seconds": 0.009749400000146125
+     "runtime_seconds": 0.014890899998135865
     },
     {
      "name": "relocate",
@@ -4629,7 +4750,7 @@
       "attempted": 75975,
       "accepted": 21
      },
-     "runtime_seconds": 0.3225711999984924
+     "runtime_seconds": 0.4505859999990207
     },
     {
      "name": "or_opt",
@@ -4651,7 +4772,7 @@
       "attempted": 24540,
       "accepted": 1
      },
-     "runtime_seconds": 0.09682010000324226
+     "runtime_seconds": 0.11911980000149924
     },
     {
      "name": "eliminate_vehicles",
@@ -4673,7 +4794,7 @@
       "attempted": 11,
       "accepted": 0
      },
-     "runtime_seconds": 0.04295550000097137
+     "runtime_seconds": 0.04843790000450099
     },
     {
      "name": "two_opt",
@@ -4695,7 +4816,7 @@
       "attempted": 442,
       "accepted": 1
      },
-     "runtime_seconds": 0.00664870000036899
+     "runtime_seconds": 0.009988999998313375
     },
     {
      "name": "relocate",
@@ -4717,7 +4838,7 @@
       "attempted": 15006,
       "accepted": 1
      },
-     "runtime_seconds": 0.06264330000340124
+     "runtime_seconds": 0.06885349999356549
     },
     {
      "name": "or_opt",
@@ -4739,7 +4860,7 @@
       "attempted": 17958,
       "accepted": 0
      },
-     "runtime_seconds": 0.07125479999740492
+     "runtime_seconds": 0.0843858999942313
     },
     {
      "name": "eliminate_vehicles",
@@ -4761,7 +4882,7 @@
       "attempted": 11,
       "accepted": 0
      },
-     "runtime_seconds": 0.035108499996567843
+     "runtime_seconds": 0.042305900002247654
     },
     {
      "name": "two_opt",
@@ -4783,7 +4904,7 @@
       "attempted": 414,
       "accepted": 0
      },
-     "runtime_seconds": 0.007558799999969779
+     "runtime_seconds": 0.010427099994558375
     }
    ],
    "routes": [
@@ -4925,7 +5046,12 @@
     "distance": 2066.031411138532,
     "duration": 9188.444914300784
    },
-   "runtime_seconds": 0.018883099997765385,
+   "runtime_seconds": 0.016378699998313095,
+   "repeated_runtimes_seconds": [
+    0.016206699998292606,
+    0.016617999994195998,
+    0.016378699998313095
+   ],
    "steps": [
     {
      "name": "nearest_feasible",
@@ -4938,7 +5064,7 @@
       "duration": 9188.444914300784
      },
      "moves": null,
-     "runtime_seconds": 0.018883099997765385
+     "runtime_seconds": 0.016206699998292606
     }
    ],
    "routes": [
@@ -5090,7 +5216,12 @@
     "distance": 1462.878258075079,
     "duration": 13641.056386157981
    },
-   "runtime_seconds": 0.02675680000174907,
+   "runtime_seconds": 0.025187599996570498,
+   "repeated_runtimes_seconds": [
+    0.02488180000364082,
+    0.025187599996570498,
+    0.02780949999578297
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -5106,7 +5237,7 @@
       "attempted": 633,
       "accepted": 81
      },
-     "runtime_seconds": 0.02675680000174907
+     "runtime_seconds": 0.02488180000364082
     }
    ],
    "routes": [
@@ -5264,7 +5395,12 @@
     "distance": 1455.7261287327092,
     "duration": 13631.097117258432
    },
-   "runtime_seconds": 0.027391799998440547,
+   "runtime_seconds": 0.030307399996672757,
+   "repeated_runtimes_seconds": [
+    0.030307399996672757,
+    0.033593499996641185,
+    0.02785810000204947
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -5280,7 +5416,7 @@
       "attempted": 633,
       "accepted": 81
      },
-     "runtime_seconds": 0.024070899999060202
+     "runtime_seconds": 0.027401999999710824
     },
     {
      "name": "two_opt",
@@ -5302,7 +5438,7 @@
       "attempted": 317,
       "accepted": 3
      },
-     "runtime_seconds": 0.0033208999993803445
+     "runtime_seconds": 0.0029053999969619326
     }
    ],
    "routes": [
@@ -5460,7 +5596,12 @@
     "distance": 1396.9708525503177,
     "duration": 3531.6007917788506
    },
-   "runtime_seconds": 0.863729600001534,
+   "runtime_seconds": 0.8786695999951917,
+   "repeated_runtimes_seconds": [
+    0.9397253000133787,
+    0.8786695999951917,
+    0.8718357999969157
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -5476,7 +5617,7 @@
       "attempted": 633,
       "accepted": 81
      },
-     "runtime_seconds": 0.03410939999957918
+     "runtime_seconds": 0.025627600000007078
     },
     {
      "name": "eliminate_vehicles",
@@ -5498,7 +5639,7 @@
       "attempted": 19,
       "accepted": 15
      },
-     "runtime_seconds": 0.18922139999995125
+     "runtime_seconds": 0.21338350000587525
     },
     {
      "name": "two_opt",
@@ -5520,7 +5661,7 @@
       "attempted": 5042,
       "accepted": 9
      },
-     "runtime_seconds": 0.12015109999993001
+     "runtime_seconds": 0.13844650000100955
     },
     {
      "name": "relocate",
@@ -5542,7 +5683,7 @@
       "attempted": 101994,
       "accepted": 14
      },
-     "runtime_seconds": 0.40844579999975394
+     "runtime_seconds": 0.4304517999989912
     },
     {
      "name": "or_opt",
@@ -5564,7 +5705,7 @@
       "attempted": 18896,
       "accepted": 0
      },
-     "runtime_seconds": 0.07710640000004787
+     "runtime_seconds": 0.08405800000036834
     },
     {
      "name": "eliminate_vehicles",
@@ -5586,7 +5727,7 @@
       "attempted": 4,
       "accepted": 0
      },
-     "runtime_seconds": 0.007457700001396006
+     "runtime_seconds": 0.007579200006148312
     },
     {
      "name": "two_opt",
@@ -5608,7 +5749,7 @@
       "attempted": 1227,
       "accepted": 0
      },
-     "runtime_seconds": 0.027237800000875723
+     "runtime_seconds": 0.040178700000979006
     }
    ],
    "routes": [
@@ -5736,7 +5877,12 @@
     "distance": 1268.644771803716,
     "duration": 3289.902030942071
    },
-   "runtime_seconds": 0.018277699997270247,
+   "runtime_seconds": 0.021708300002501346,
+   "repeated_runtimes_seconds": [
+    0.02232959999673767,
+    0.021708300002501346,
+    0.02020309999352321
+   ],
    "steps": [
     {
      "name": "nearest_feasible",
@@ -5749,7 +5895,7 @@
       "duration": 3289.902030942071
      },
      "moves": null,
-     "runtime_seconds": 0.018277699997270247
+     "runtime_seconds": 0.02232959999673767
     }
    ],
    "routes": [
@@ -5879,7 +6025,12 @@
     "distance": 887.8224725448581,
     "duration": 4647.101757293196
    },
-   "runtime_seconds": 0.02640389999942272,
+   "runtime_seconds": 0.02609859999938635,
+   "repeated_runtimes_seconds": [
+    0.02609859999938635,
+    0.03179999999701977,
+    0.022995499995886348
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -5895,7 +6046,7 @@
       "attempted": 205,
       "accepted": 92
      },
-     "runtime_seconds": 0.02640389999942272
+     "runtime_seconds": 0.02609859999938635
     }
    ],
    "routes": [
@@ -6031,7 +6182,12 @@
     "distance": 876.1464925909646,
     "duration": 4672.077294129348
    },
-   "runtime_seconds": 0.048731800005043624,
+   "runtime_seconds": 0.052937200001906604,
+   "repeated_runtimes_seconds": [
+    0.052937200001906604,
+    0.04742830000031972,
+    0.053558500003418885
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -6047,7 +6203,7 @@
       "attempted": 205,
       "accepted": 92
      },
-     "runtime_seconds": 0.022865500002808403
+     "runtime_seconds": 0.027190799999516457
     },
     {
      "name": "two_opt",
@@ -6069,7 +6225,7 @@
       "attempted": 1131,
       "accepted": 7
      },
-     "runtime_seconds": 0.02586630000223522
+     "runtime_seconds": 0.025746400002390146
     }
    ],
    "routes": [
@@ -6205,7 +6361,12 @@
     "distance": 838.2518459610865,
     "duration": 2315.99847017325
    },
-   "runtime_seconds": 1.5760708000016166,
+   "runtime_seconds": 1.6636791999917477,
+   "repeated_runtimes_seconds": [
+    1.52054749999661,
+    1.7279610999976285,
+    1.6636791999917477
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -6221,7 +6382,7 @@
       "attempted": 205,
       "accepted": 92
      },
-     "runtime_seconds": 0.023162699999375036
+     "runtime_seconds": 0.02339879999635741
     },
     {
      "name": "eliminate_vehicles",
@@ -6243,7 +6404,7 @@
       "attempted": 8,
       "accepted": 5
      },
-     "runtime_seconds": 0.21273389999987558
+     "runtime_seconds": 0.1900785000034375
     },
     {
      "name": "two_opt",
@@ -6265,7 +6426,7 @@
       "attempted": 8396,
       "accepted": 11
      },
-     "runtime_seconds": 0.35894850000113365
+     "runtime_seconds": 0.31347919999825535
     },
     {
      "name": "relocate",
@@ -6287,7 +6448,7 @@
       "attempted": 121172,
       "accepted": 18
      },
-     "runtime_seconds": 0.5210452999999688
+     "runtime_seconds": 0.512330399993516
     },
     {
      "name": "or_opt",
@@ -6309,7 +6470,7 @@
       "attempted": 52662,
       "accepted": 2
      },
-     "runtime_seconds": 0.24035160000130418
+     "runtime_seconds": 0.23486669999692822
     },
     {
      "name": "eliminate_vehicles",
@@ -6331,7 +6492,7 @@
       "attempted": 3,
       "accepted": 0
      },
-     "runtime_seconds": 0.007721599999058526
+     "runtime_seconds": 0.007660100003704429
     },
     {
      "name": "two_opt",
@@ -6353,7 +6514,7 @@
       "attempted": 2060,
       "accepted": 1
      },
-     "runtime_seconds": 0.0770343000003777
+     "runtime_seconds": 0.09514990000025136
     },
     {
      "name": "relocate",
@@ -6375,7 +6536,7 @@
       "attempted": 10100,
       "accepted": 0
      },
-     "runtime_seconds": 0.04345590000230004
+     "runtime_seconds": 0.05606129999796394
     },
     {
      "name": "or_opt",
@@ -6397,7 +6558,7 @@
       "attempted": 19006,
       "accepted": 0
      },
-     "runtime_seconds": 0.08398639999722946
+     "runtime_seconds": 0.07979890000569867
     },
     {
      "name": "eliminate_vehicles",
@@ -6419,7 +6580,7 @@
       "attempted": 3,
       "accepted": 0
      },
-     "runtime_seconds": 0.0076306000009935815
+     "runtime_seconds": 0.007723700000497047
     }
    ],
    "routes": [
@@ -6545,7 +6706,12 @@
     "distance": 2479.9774863934263,
     "duration": 4714.157118452464
    },
-   "runtime_seconds": 0.013436000001092907,
+   "runtime_seconds": 0.01413180000236025,
+   "repeated_runtimes_seconds": [
+    0.01399659999879077,
+    0.01413180000236025,
+    0.014970399999583606
+   ],
    "steps": [
     {
      "name": "nearest_feasible",
@@ -6558,7 +6724,7 @@
       "duration": 4714.157118452464
      },
      "moves": null,
-     "runtime_seconds": 0.013436000001092907
+     "runtime_seconds": 0.01399659999879077
     }
    ],
    "routes": [
@@ -6722,7 +6888,12 @@
     "distance": 2117.0816027367337,
     "duration": 4633.812376312206
    },
-   "runtime_seconds": 0.027658399998472305,
+   "runtime_seconds": 0.029483499994967133,
+   "repeated_runtimes_seconds": [
+    0.03673510000226088,
+    0.026477300001715776,
+    0.029483499994967133
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -6738,7 +6909,7 @@
       "attempted": 957,
       "accepted": 75
      },
-     "runtime_seconds": 0.027658399998472305
+     "runtime_seconds": 0.03673510000226088
     }
    ],
    "routes": [
@@ -6908,7 +7079,12 @@
     "distance": 2117.0816027367337,
     "duration": 4633.812376312206
    },
-   "runtime_seconds": 0.03022649999911664,
+   "runtime_seconds": 0.027958200000284705,
+   "repeated_runtimes_seconds": [
+    0.029888800003391225,
+    0.027958200000284705,
+    0.02711020000424469
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -6924,7 +7100,7 @@
       "attempted": 957,
       "accepted": 75
      },
-     "runtime_seconds": 0.029066200000670506
+     "runtime_seconds": 0.02846250000584405
     },
     {
      "name": "two_opt",
@@ -6946,7 +7122,7 @@
       "attempted": 168,
       "accepted": 0
      },
-     "runtime_seconds": 0.0011602999984461349
+     "runtime_seconds": 0.0014262999975471757
     }
    ],
    "routes": [
@@ -7116,7 +7292,12 @@
     "distance": 1769.337434036023,
     "duration": 3521.46035647826
    },
-   "runtime_seconds": 0.49745440000333474,
+   "runtime_seconds": 0.5026460000008228,
+   "repeated_runtimes_seconds": [
+    0.5026460000008228,
+    0.5094746999893687,
+    0.4873384000020451
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -7132,7 +7313,7 @@
       "attempted": 957,
       "accepted": 75
      },
-     "runtime_seconds": 0.028202100002090447
+     "runtime_seconds": 0.028855600001406856
     },
     {
      "name": "eliminate_vehicles",
@@ -7154,7 +7335,7 @@
       "attempted": 52,
       "accepted": 7
      },
-     "runtime_seconds": 0.13461639999877661
+     "runtime_seconds": 0.12516770000365796
     },
     {
      "name": "two_opt",
@@ -7176,7 +7357,7 @@
       "attempted": 319,
       "accepted": 5
      },
-     "runtime_seconds": 0.0023958000019774772
+     "runtime_seconds": 0.002854099999240134
     },
     {
      "name": "relocate",
@@ -7198,7 +7379,7 @@
       "attempted": 48448,
       "accepted": 16
      },
-     "runtime_seconds": 0.2248312999981863
+     "runtime_seconds": 0.2348543999978574
     },
     {
      "name": "or_opt",
@@ -7220,7 +7401,7 @@
       "attempted": 16726,
       "accepted": 0
      },
-     "runtime_seconds": 0.06800840000141761
+     "runtime_seconds": 0.0717573999936576
     },
     {
      "name": "eliminate_vehicles",
@@ -7242,7 +7423,7 @@
       "attempted": 18,
       "accepted": 0
      },
-     "runtime_seconds": 0.0371926000007079
+     "runtime_seconds": 0.037372500002675224
     },
     {
      "name": "two_opt",
@@ -7264,7 +7445,7 @@
       "attempted": 246,
       "accepted": 0
      },
-     "runtime_seconds": 0.002207800000178395
+     "runtime_seconds": 0.0017843000023276545
     }
    ],
    "routes": [
@@ -7420,7 +7601,12 @@
     "distance": 1792.977703346846,
     "duration": 3329.193540765604
    },
-   "runtime_seconds": 0.01287400000001071,
+   "runtime_seconds": 0.012554399996588472,
+   "repeated_runtimes_seconds": [
+    0.011499300002469681,
+    0.013040699996054173,
+    0.012554399996588472
+   ],
    "steps": [
     {
      "name": "nearest_feasible",
@@ -7433,7 +7619,7 @@
       "duration": 3329.193540765604
      },
      "moves": null,
-     "runtime_seconds": 0.01287400000001071
+     "runtime_seconds": 0.011499300002469681
     }
    ],
    "routes": [
@@ -7583,7 +7769,12 @@
     "distance": 1288.5996931087102,
     "duration": 2627.0093873966666
    },
-   "runtime_seconds": 0.022643299998890143,
+   "runtime_seconds": 0.0242216999977245,
+   "repeated_runtimes_seconds": [
+    0.02466429999913089,
+    0.0242216999977245,
+    0.02067689999967115
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -7599,7 +7790,7 @@
       "attempted": 376,
       "accepted": 87
      },
-     "runtime_seconds": 0.022643299998890143
+     "runtime_seconds": 0.02466429999913089
     }
    ],
    "routes": [
@@ -7745,7 +7936,12 @@
     "distance": 1272.2023528924376,
     "duration": 2602.015171417827
    },
-   "runtime_seconds": 0.029566900000645546,
+   "runtime_seconds": 0.03016860000207089,
+   "repeated_runtimes_seconds": [
+    0.03016860000207089,
+    0.031662699999287724,
+    0.029948900002636947
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -7761,7 +7957,7 @@
       "attempted": 376,
       "accepted": 87
      },
-     "runtime_seconds": 0.021055699999124045
+     "runtime_seconds": 0.022648599995591212
     },
     {
      "name": "two_opt",
@@ -7783,7 +7979,7 @@
       "attempted": 514,
       "accepted": 3
      },
-     "runtime_seconds": 0.008511200001521502
+     "runtime_seconds": 0.007520000006479677
     }
    ],
    "routes": [
@@ -7929,7 +8125,12 @@
     "distance": 1249.2360427609472,
     "duration": 2492.029212118785
    },
-   "runtime_seconds": 0.3259113000021898,
+   "runtime_seconds": 0.3398067000089213,
+   "repeated_runtimes_seconds": [
+    0.33407870000519324,
+    0.3492170999888913,
+    0.3398067000089213
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -7945,7 +8146,7 @@
       "attempted": 376,
       "accepted": 87
      },
-     "runtime_seconds": 0.021106799998960923
+     "runtime_seconds": 0.031464300001971424
     },
     {
      "name": "eliminate_vehicles",
@@ -7967,7 +8168,7 @@
       "attempted": 13,
       "accepted": 1
      },
-     "runtime_seconds": 0.013519100000848994
+     "runtime_seconds": 0.01391660000081174
     },
     {
      "name": "two_opt",
@@ -7989,7 +8190,7 @@
       "attempted": 530,
       "accepted": 4
      },
-     "runtime_seconds": 0.009254700002202298
+     "runtime_seconds": 0.007340299998759292
     },
     {
      "name": "relocate",
@@ -8011,7 +8212,7 @@
       "attempted": 35442,
       "accepted": 7
      },
-     "runtime_seconds": 0.13917450000008103
+     "runtime_seconds": 0.1394402000005357
     },
     {
      "name": "or_opt",
@@ -8033,7 +8234,7 @@
       "attempted": 24350,
       "accepted": 1
      },
-     "runtime_seconds": 0.086642700000084
+     "runtime_seconds": 0.08553640000172891
     },
     {
      "name": "eliminate_vehicles",
@@ -8055,7 +8256,7 @@
       "attempted": 12,
       "accepted": 0
      },
-     "runtime_seconds": 0.010504300000320654
+     "runtime_seconds": 0.010754199996881653
     },
     {
      "name": "two_opt",
@@ -8077,7 +8278,7 @@
       "attempted": 393,
       "accepted": 0
      },
-     "runtime_seconds": 0.0054359999994630925
+     "runtime_seconds": 0.006135600000561681
     },
     {
      "name": "relocate",
@@ -8099,7 +8300,7 @@
       "attempted": 11000,
       "accepted": 0
      },
-     "runtime_seconds": 0.040273200000228826
+     "runtime_seconds": 0.03949110000394285
     }
    ],
    "routes": [
@@ -8243,7 +8444,12 @@
     "distance": 2468.245614436475,
     "duration": 8747.655114219722
    },
-   "runtime_seconds": 0.016256800001428928,
+   "runtime_seconds": 0.018214799994893838,
+   "repeated_runtimes_seconds": [
+    0.018520000005082693,
+    0.018214799994893838,
+    0.016835399997944478
+   ],
    "steps": [
     {
      "name": "nearest_feasible",
@@ -8256,7 +8462,7 @@
       "duration": 8747.655114219722
      },
      "moves": null,
-     "runtime_seconds": 0.016256800001428928
+     "runtime_seconds": 0.018520000005082693
     }
    ],
    "routes": [
@@ -8406,7 +8612,12 @@
     "distance": 1776.7983938411592,
     "duration": 13350.606607805968
    },
-   "runtime_seconds": 0.025623099998483667,
+   "runtime_seconds": 0.02902650000032736,
+   "repeated_runtimes_seconds": [
+    0.02902650000032736,
+    0.03088269999716431,
+    0.02696569999534404
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -8422,7 +8633,7 @@
       "attempted": 661,
       "accepted": 82
      },
-     "runtime_seconds": 0.025623099998483667
+     "runtime_seconds": 0.02902650000032736
     }
    ],
    "routes": [
@@ -8578,7 +8789,12 @@
     "distance": 1762.1055772476748,
     "duration": 13334.60933134512
    },
-   "runtime_seconds": 0.028402899999491638,
+   "runtime_seconds": 0.03009760000713868,
+   "repeated_runtimes_seconds": [
+    0.03009760000713868,
+    0.02901479999854928,
+    0.03308439999818802
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -8594,7 +8810,7 @@
       "attempted": 661,
       "accepted": 82
      },
-     "runtime_seconds": 0.025158899999951245
+     "runtime_seconds": 0.026861600003030617
     },
     {
      "name": "two_opt",
@@ -8616,7 +8832,7 @@
       "attempted": 341,
       "accepted": 3
      },
-     "runtime_seconds": 0.0032439999995403923
+     "runtime_seconds": 0.003236000004108064
     }
    ],
    "routes": [
@@ -8772,7 +8988,12 @@
     "distance": 1605.722272085162,
     "duration": 3424.0221588262984
    },
-   "runtime_seconds": 1.4056835000010324,
+   "runtime_seconds": 2.391750200011302,
+   "repeated_runtimes_seconds": [
+    2.391750200011302,
+    2.433838199984166,
+    1.736472499993397
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -8788,7 +9009,7 @@
       "attempted": 661,
       "accepted": 82
      },
-     "runtime_seconds": 0.02593680000063614
+     "runtime_seconds": 0.026801899999554735
     },
     {
      "name": "eliminate_vehicles",
@@ -8810,7 +9031,7 @@
       "attempted": 18,
       "accepted": 13
      },
-     "runtime_seconds": 0.25401550000242423
+     "runtime_seconds": 0.35353110000141896
     },
     {
      "name": "two_opt",
@@ -8832,7 +9053,7 @@
       "attempted": 3081,
       "accepted": 9
      },
-     "runtime_seconds": 0.058610799998859875
+     "runtime_seconds": 0.09616990000358783
     },
     {
      "name": "relocate",
@@ -8854,7 +9075,7 @@
       "attempted": 73599,
       "accepted": 12
      },
-     "runtime_seconds": 0.2837945999999647
+     "runtime_seconds": 0.5415915999983554
     },
     {
      "name": "or_opt",
@@ -8876,7 +9097,7 @@
       "attempted": 18780,
       "accepted": 0
      },
-     "runtime_seconds": 0.0775047999995877
+     "runtime_seconds": 0.14760840000235476
     },
     {
      "name": "eliminate_vehicles",
@@ -8898,7 +9119,7 @@
       "attempted": 8,
       "accepted": 1
      },
-     "runtime_seconds": 0.10189919999902486
+     "runtime_seconds": 0.19215860000258544
     },
     {
      "name": "two_opt",
@@ -8920,7 +9141,7 @@
       "attempted": 3187,
       "accepted": 6
      },
-     "runtime_seconds": 0.06709929999851738
+     "runtime_seconds": 0.12936480000644224
     },
     {
      "name": "relocate",
@@ -8942,7 +9163,7 @@
       "attempted": 30022,
       "accepted": 3
      },
-     "runtime_seconds": 0.11838229999921168
+     "runtime_seconds": 0.217482399995788
     },
     {
      "name": "or_opt",
@@ -8964,7 +9185,7 @@
       "attempted": 54744,
       "accepted": 4
      },
-     "runtime_seconds": 0.23054140000022016
+     "runtime_seconds": 0.4153684999982943
     },
     {
      "name": "eliminate_vehicles",
@@ -8986,7 +9207,7 @@
       "attempted": 4,
       "accepted": 0
      },
-     "runtime_seconds": 0.017742899999575457
+     "runtime_seconds": 0.02713450000010198
     },
     {
      "name": "two_opt",
@@ -9008,7 +9229,7 @@
       "attempted": 1560,
       "accepted": 1
      },
-     "runtime_seconds": 0.03338160000203061
+     "runtime_seconds": 0.059880900000280235
     },
     {
      "name": "relocate",
@@ -9030,7 +9251,7 @@
       "attempted": 10200,
       "accepted": 0
      },
-     "runtime_seconds": 0.0407457000001159
+     "runtime_seconds": 0.06566659999953117
     },
     {
      "name": "or_opt",
@@ -9052,7 +9273,7 @@
       "attempted": 18896,
       "accepted": 0
      },
-     "runtime_seconds": 0.07973940000010771
+     "runtime_seconds": 0.10003590000269469
     },
     {
      "name": "eliminate_vehicles",
@@ -9074,7 +9295,7 @@
       "attempted": 4,
       "accepted": 0
      },
-     "runtime_seconds": 0.016289200000755955
+     "runtime_seconds": 0.018955100000312086
     }
    ],
    "routes": [
@@ -9202,7 +9423,12 @@
     "distance": 1395.0205859059995,
     "duration": 3544.310793554754
    },
-   "runtime_seconds": 0.017488699999375967,
+   "runtime_seconds": 0.01964629999565659,
+   "repeated_runtimes_seconds": [
+    0.021205600001849234,
+    0.01950619999843184,
+    0.01964629999565659
+   ],
    "steps": [
     {
      "name": "nearest_feasible",
@@ -9215,7 +9441,7 @@
       "duration": 3544.310793554754
      },
      "moves": null,
-     "runtime_seconds": 0.017488699999375967
+     "runtime_seconds": 0.021205600001849234
     }
    ],
    "routes": [
@@ -9345,7 +9571,12 @@
     "distance": 832.2317355282016,
     "duration": 3155.4486010995915
    },
-   "runtime_seconds": 0.025285299998358823,
+   "runtime_seconds": 0.026928800005407538,
+   "repeated_runtimes_seconds": [
+    0.026928800005407538,
+    0.025512199994409457,
+    0.03520779999962542
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -9361,7 +9592,7 @@
       "attempted": 144,
       "accepted": 95
      },
-     "runtime_seconds": 0.025285299998358823
+     "runtime_seconds": 0.026928800005407538
     }
    ],
    "routes": [
@@ -9491,7 +9722,12 @@
     "distance": 823.8504530023906,
     "duration": 3147.0673185737805
    },
-   "runtime_seconds": 0.07073620000301162,
+   "runtime_seconds": 0.08618449999630684,
+   "repeated_runtimes_seconds": [
+    0.08618449999630684,
+    0.09361699999863049,
+    0.08401140000205487
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -9507,7 +9743,7 @@
       "attempted": 144,
       "accepted": 95
      },
-     "runtime_seconds": 0.020970600002328865
+     "runtime_seconds": 0.027331400000548456
     },
     {
      "name": "two_opt",
@@ -9529,7 +9765,7 @@
       "attempted": 1638,
       "accepted": 3
      },
-     "runtime_seconds": 0.04976560000068275
+     "runtime_seconds": 0.058853099995758384
     }
    ],
    "routes": [
@@ -9659,7 +9895,12 @@
     "distance": 891.2072857336253,
     "duration": 2290.6413959651645
    },
-   "runtime_seconds": 1.139486099997157,
+   "runtime_seconds": 1.365440400004445,
+   "repeated_runtimes_seconds": [
+    1.365440400004445,
+    1.3747752999988734,
+    1.2623581000007107
+   ],
    "steps": [
     {
      "name": "clarke_wright",
@@ -9675,7 +9916,7 @@
       "attempted": 144,
       "accepted": 95
      },
-     "runtime_seconds": 0.022446700000728015
+     "runtime_seconds": 0.02742910000233678
     },
     {
      "name": "eliminate_vehicles",
@@ -9697,7 +9938,7 @@
       "attempted": 5,
       "accepted": 2
      },
-     "runtime_seconds": 0.11468020000029355
+     "runtime_seconds": 0.13146140000026207
     },
     {
      "name": "two_opt",
@@ -9719,7 +9960,7 @@
       "attempted": 5771,
       "accepted": 7
      },
-     "runtime_seconds": 0.2357254999988072
+     "runtime_seconds": 0.2640571000010823
     },
     {
      "name": "relocate",
@@ -9741,7 +9982,7 @@
       "attempted": 71710,
       "accepted": 10
      },
-     "runtime_seconds": 0.3166343999982928
+     "runtime_seconds": 0.35894050000206335
     },
     {
      "name": "or_opt",
@@ -9763,7 +10004,7 @@
       "attempted": 46965,
       "accepted": 2
      },
-     "runtime_seconds": 0.2024515999983123
+     "runtime_seconds": 0.28350670000509126
     },
     {
      "name": "eliminate_vehicles",
@@ -9785,7 +10026,7 @@
       "attempted": 3,
       "accepted": 0
      },
-     "runtime_seconds": 0.014941499997803476
+     "runtime_seconds": 0.018590100000437815
     },
     {
      "name": "two_opt",
@@ -9807,7 +10048,7 @@
       "attempted": 2220,
       "accepted": 1
      },
-     "runtime_seconds": 0.08303840000007767
+     "runtime_seconds": 0.10799859999679029
     },
     {
      "name": "relocate",
@@ -9829,7 +10070,7 @@
       "attempted": 10100,
       "accepted": 0
      },
-     "runtime_seconds": 0.043525299999600975
+     "runtime_seconds": 0.05112599999847589
     },
     {
      "name": "or_opt",
@@ -9851,7 +10092,7 @@
       "attempted": 19006,
       "accepted": 0
      },
-     "runtime_seconds": 0.0904876000022341
+     "runtime_seconds": 0.10137669999676291
     },
     {
      "name": "eliminate_vehicles",
@@ -9873,7 +10114,7 @@
       "attempted": 3,
       "accepted": 0
      },
-     "runtime_seconds": 0.0155549000010069
+     "runtime_seconds": 0.020954200001142453
     }
    ],
    "routes": [

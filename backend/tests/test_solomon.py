@@ -93,7 +93,7 @@ def test_runner_saves_structured_repeatable_results(small_benchmark: Path) -> No
         runner.main([])
         report = json.loads(runner.RESULTS_PATH.read_bytes())
         for run in report["runs"]:
-            assert run.pop("runtime_seconds") >= 0
+            assert run.pop("runtime_seconds") in run.pop("repeated_runtimes_seconds")
             for step in run["steps"]:
                 assert step.pop("runtime_seconds") >= 0
         assert [run["algorithm"] for run in report["runs"]] == list(Algorithm)

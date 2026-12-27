@@ -61,6 +61,7 @@ class OrToolsReport:
     seed: None
     python: str
     machine: str
+    processor: str
     runs: tuple[OrToolsRun, ...]
 
 
@@ -143,8 +144,8 @@ def render_comparison(routewise: BenchmarkReport, reference: OrToolsReport) -> s
         "",
         f"- OR-Tools {reference.solver_version}, first solution `{reference.first_solution}`, "
         f"search `{reference.metaheuristic}`. This search has no random seed setting.",
-        f"- OR-Tools runs: Python {reference.python}, {reference.machine}.",
-        f"- RouteWise runs: Python {routewise.python}, {routewise.machine}.",
+        f"- OR-Tools runs: Python {reference.python}, {reference.machine}, {reference.processor}.",
+        f"- RouteWise runs: Python {routewise.python}, {routewise.machine}, {routewise.processor}.",
         "",
     ]
     return "\n".join(lines)
@@ -198,6 +199,7 @@ def main(arguments: list[str]) -> None:
             seed=None,
             python=platform.python_version(),
             machine=f"{platform.system()} {platform.machine()}",
+            processor=platform.processor(),
             runs=tuple(runs),
         )
         OR_TOOLS_PATH.write_bytes(reference_adapter.dump_json(report, indent=1) + b"\n")

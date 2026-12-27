@@ -49,7 +49,9 @@ After changing an API model, run `.venv\Scripts\python -m app.export_openapi` in
 
 ### Benchmarks
 
-From `backend`, run every method on the bundled Solomon instances:
+The [benchmark report](backend/data/benchmarks/results/report.md) compares every method with OR-Tools
+and the best published results. To reproduce it, run every method on the bundled Solomon instances
+from `backend`:
 
 ```powershell
 .venv\Scripts\python -m app.benchmarks.runner
@@ -63,9 +65,16 @@ only those without saving. To run OR-Tools on the same instances as a reference,
 .venv\Scripts\python -m app.benchmarks.comparison
 ```
 
+Then check every saved result and rewrite the report:
+
+```powershell
+.venv\Scripts\python -m app.benchmarks.report
+```
+
 See the [data source](backend/data/benchmarks/solomon/SOURCE.md).
 
 ## Documentation
 
+- [Benchmark report](backend/data/benchmarks/results/report.md)
 - [Design decisions](docs/decisions.md)
 - [Progress log](docs/progress.md)

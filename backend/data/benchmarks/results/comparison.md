@@ -6,18 +6,18 @@ Each cell shows vehicles, then distance. RouteWise is the full improvement metho
 
 | Instance | RouteWise | Time | OR-Tools, 2 s | OR-Tools, 10 s |
 | --- | --- | --- | --- | --- |
-| C101 | 10 / 828.94 | 0.29 s | 10 / 828.94 | 10 / 828.94 |
-| C104 | 10 / 1014.58 | 0.57 s | 10 / 966.24 | 10 / 881.21 |
-| C201 | 3 / 591.56 | 0.22 s | 3 / 591.56 | 3 / 591.56 |
-| C204 | 3 / 813.17 | 0.77 s | 3 / 629.27 | 3 / 616.35 |
-| R101 | 21 / 1793.50 | 0.32 s | 19 / 1682.26 | 19 / 1653.53 |
-| R112 | 11 / 1003.28 | 0.70 s | 10 / 1043.87 | 10 / 1006.89 |
-| R201 | 4 / 1396.97 | 0.86 s | 4 / 1341.60 | 4 / 1254.57 |
-| R211 | 3 / 838.25 | 1.58 s | 3 / 885.02 | 3 / 860.21 |
-| RC101 | 18 / 1769.34 | 0.50 s | 16 / 1721.71 | 16 / 1669.37 |
-| RC108 | 12 / 1249.24 | 0.33 s | 11 / 1262.52 | 11 / 1217.50 |
-| RC201 | 4 / 1605.72 | 1.41 s | 4 / 1510.30 | 4 / 1486.42 |
-| RC208 | 3 / 891.21 | 1.14 s | 3 / 1043.29 | 3 / 960.27 |
+| C101 | 10 / 828.94 | 0.27 s | 10 / 828.94 | 10 / 828.94 |
+| C104 | 10 / 1014.58 | 0.55 s | 10 / 966.24 | 10 / 881.21 |
+| C201 | 3 / 591.56 | 0.28 s | 3 / 591.56 | 3 / 591.56 |
+| C204 | 3 / 813.17 | 0.79 s | 3 / 629.27 | 3 / 616.35 |
+| R101 | 21 / 1793.50 | 0.41 s | 19 / 1682.26 | 19 / 1680.67 |
+| R112 | 11 / 1003.28 | 0.92 s | 10 / 1043.87 | 10 / 1006.89 |
+| R201 | 4 / 1396.97 | 0.88 s | 4 / 1341.60 | 4 / 1254.57 |
+| R211 | 3 / 838.25 | 1.66 s | 3 / 885.02 | 3 / 860.21 |
+| RC101 | 18 / 1769.34 | 0.50 s | 16 / 1740.02 | 16 / 1682.13 |
+| RC108 | 12 / 1249.24 | 0.34 s | 11 / 1262.52 | 11 / 1219.06 |
+| RC201 | 4 / 1605.72 | 2.39 s | 4 / 1515.21 | 4 / 1486.75 |
+| RC208 | 3 / 891.21 | 1.37 s | 3 / 1043.29 | 3 / 960.27 |
 
 ## Summary
 
@@ -45,5 +45,5 @@ Neither solver proves that its plans are the best possible. These instances are 
 ## Configuration
 
 - OR-Tools 9.15.6755, first solution `PARALLEL_CHEAPEST_INSERTION`, search `GUIDED_LOCAL_SEARCH`. This search has no random seed setting.
-- OR-Tools runs: Python 3.13.5, Windows AMD64.
-- RouteWise runs: Python 3.13.5, Windows AMD64.
+- OR-Tools runs: Python 3.13.5, Windows AMD64, AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD.
+- RouteWise runs: Python 3.13.5, Windows AMD64, AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD.

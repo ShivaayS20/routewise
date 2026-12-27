@@ -136,8 +136,12 @@ for different reasons, a time or path limit is reported ahead of capacity.
 - Files are rejected when a value is missing or not a number, customers are not numbered in order,
   or the depot has demand or service time.
 - Methods run one at a time and have no time limit, since each stops by itself. They use no random
-  numbers, so only the runtimes differ between runs.
-- Gaps to published results are not reported yet.
+  numbers. Each is run three times, the plans must be identical, and the median time is reported.
+- The [benchmark report](../backend/data/benchmarks/results/report.md) is generated. Before writing
+  it, every saved result is rebuilt from its routes and instance file, validated and compared.
+- Gaps are measured against [published results](../backend/data/benchmarks/best_known.json) with the
+  same goal, rounded to the same two decimals. No gap is given unless every customer is served, and a
+  distance gap is given only when the number of vehicles is equal.
 
 ## OR-Tools comparison
 

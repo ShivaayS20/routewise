@@ -220,3 +220,29 @@ OR-Tools 96. See the [comparison](../backend/data/benchmarks/results/comparison.
 have slowed some of its searches slightly.
 
 **Next (Day 10):** benchmark reporting.
+
+## Day 10: benchmark report
+
+**Done**
+
+- Report with overall, per-group and per-instance results for every method and OR-Tools.
+- Gaps to published best-known results, shown only where the comparison is fair.
+- A check that rebuilds every saved result from its routes before the report is written.
+- Three timed repeats of each method, which must give identical plans.
+
+**Evidence:** 259 backend and 17 frontend tests pass; formatting, lint and type checks are clean. All
+72 saved results pass the check. The best-known values were read from a paper, and for the ten
+instances where a second public source gives enough to compare, both agree to within rounding.
+
+**Result:** full improvement serves everyone on all 12 instances with 102 vehicles, 11 above the best
+known. OR-Tools uses 96. With the best-known number of vehicles (7 instances), its distance is 13.43%
+longer on average. The weakest cases are C104 and C204, at 23% and 38%.
+
+Both benchmarks were rerun with nothing else running, which replaces the Day 9 results. OR-Tools'
+distances changed slightly; its vehicle counts and the overall comparison did not.
+
+**Authored lines:** backend 2428, frontend 674, tests 2193 (backend 1933, frontend 260).
+
+**Known defects:** none.
+
+**Next (Day 11):** real roads around Connaught Place from OpenStreetMap.

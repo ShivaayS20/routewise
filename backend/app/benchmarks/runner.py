@@ -9,6 +9,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
+from statistics import median
 
 from pydantic import TypeAdapter
 
@@ -23,11 +24,16 @@ INSTANCE_DIR = BENCHMARK_DIR / "solomon"
 RESULTS_PATH = BENCHMARK_DIR / "results" / "solomon.json"
 
 OBJECTIVE_MODE = ObjectiveMode.VEHICLES_THEN_DISTANCE
+# The methods always give the same plan, so repeating them only steadies the runtimes.
+REPETITIONS = 3
 
 
 @dataclass(frozen=True, slots=True)
 class BenchmarkRun:
-    """One validated run. `routes` lists customer numbers in visiting order."""
+    """One validated result. `routes` lists customer numbers in visiting order.
+
+    `runtime_seconds` is the median of `repeated_runtimes_seconds`.
+    """
 
     instance: str
     instance_sha256: str
@@ -37,6 +43,7 @@ class BenchmarkRun:
     status: PlanStatus
     objective: Objective
     runtime_seconds: float
+    repeated_runtimes_seconds: tuple[float, ...]
     steps: tuple[SolverStep, ...]
     routes: tuple[tuple[str, ...], ...]
 
@@ -49,6 +56,7 @@ class BenchmarkReport:
     distances: str
     python: str
     machine: str
+    processor: str
     runs: tuple[BenchmarkRun, ...]
 
 
@@ -58,7 +66,13 @@ def run_benchmarks(paths: Iterable[Path]) -> Iterator[BenchmarkRun]:
         scenario = load_solomon(path)
         costs = PlanarCosts(scenario)
         for algorithm in Algorithm:
-            run = run_planner(scenario, costs, algorithm, OBJECTIVE_MODE)
+            repeats = [
+                run_planner(scenario, costs, algorithm, OBJECTIVE_MODE) for _ in range(REPETITIONS)
+            ]
+            run = repeats[0]
+            if any(repeat.plan != run.plan for repeat in repeats):
+                raise RuntimeError(f"{algorithm} gave different plans for {path.stem}")
+            runtimes = tuple(repeat.runtime_seconds for repeat in repeats)
             yield BenchmarkRun(
                 instance=path.stem.upper(),
                 instance_sha256=sha256(path.read_bytes()).hexdigest(),
@@ -67,7 +81,8 @@ def run_benchmarks(paths: Iterable[Path]) -> Iterator[BenchmarkRun]:
                 seed=run.seed,
                 status=run.plan.status,
                 objective=run.objective,
-                runtime_seconds=run.runtime_seconds,
+                runtime_seconds=median(runtimes),
+                repeated_runtimes_seconds=runtimes,
                 steps=run.steps,
                 routes=tuple(
                     tuple(stop.order_id for stop in route.stops) for route in run.plan.routes
@@ -81,6 +96,7 @@ def write_report(runs: Iterable[BenchmarkRun], path: Path) -> None:
         distances="Euclidean, double precision, not rounded",
         python=platform.python_version(),
         machine=f"{platform.system()} {platform.machine()}",
+        processor=platform.processor(),
         runs=tuple(runs),
     )
     path.parent.mkdir(parents=True, exist_ok=True)
