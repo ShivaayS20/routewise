@@ -5,11 +5,14 @@ import pytest
 from app import planner
 from app.domain.models import ObjectiveMode, Scenario
 from app.domain.plan_validation import ViolationCode, validate_plan
+from app.optimization.alns import SearchSettings
 from app.optimization.baseline import nearest_feasible
 from app.optimization.evaluation import Problem, StepResult
 from app.planner import Algorithm, InvalidPlanError, run_planner
 from app.routing.costs import PlanarCosts
 from tests.helpers import random_scenario
+
+SHORT_SEARCH = SearchSettings(rounds=60, fleet_rounds=30)
 
 
 @pytest.mark.parametrize("algorithm", Algorithm)
@@ -21,9 +24,9 @@ def test_random_scenarios_give_valid_repeatable_plans(
     for seed in range(100):
         scenario = random_scenario(seed)
         costs = PlanarCosts(scenario)
-        run = run_planner(scenario, costs, algorithm, mode)
+        run = run_planner(scenario, costs, algorithm, mode, SHORT_SEARCH)
         assert validate_plan(scenario, run.plan, costs) == []
-        assert run_planner(scenario, costs, algorithm, mode).plan == run.plan
+        assert run_planner(scenario, costs, algorithm, mode, SHORT_SEARCH).plan == run.plan
         keys = [step.after.key(mode) for step in run.steps]
         assert keys == sorted(keys, reverse=True)
         assert keys[-1] == run.objective.key(mode)

@@ -28,6 +28,13 @@ export const METHODS: readonly Option<Algorithm>[] = [
     label: "Clarke–Wright savings with full improvement",
     hint: "Also empties vehicles that are not needed and moves orders to better places.",
   },
+  {
+    value: "adaptive_search",
+    label: "Adaptive search",
+    hint:
+      "Improves the previous method's plan by removing groups of orders and putting them back " +
+      "better, thousands of times. This can take several seconds.",
+  },
 ];
 
 export const GOALS: readonly Option<ObjectiveMode>[] = [

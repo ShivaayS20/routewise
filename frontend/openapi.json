@@ -187,7 +187,8 @@
           "nearest_feasible",
           "clarke_wright",
           "clarke_wright_two_opt",
-          "clarke_wright_local_search"
+          "clarke_wright_local_search",
+          "adaptive_search"
         ],
         "title": "Algorithm"
       },
@@ -411,6 +412,30 @@
         ],
         "title": "ObjectiveMode"
       },
+      "OperatorUse": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "used": {
+            "type": "integer",
+            "title": "Used"
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "used",
+          "weight"
+        ],
+        "title": "OperatorUse",
+        "description": "How often an adaptive search used an operator, and how likely it was at the end."
+      },
       "Order": {
         "properties": {
           "id": {
@@ -528,16 +553,15 @@
             "type": "array",
             "title": "Steps"
           },
-          "seed": {
+          "search": {
             "anyOf": [
               {
-                "type": "integer"
+                "$ref": "#/components/schemas/SearchSettings"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Seed"
+            ]
           },
           "runtime_seconds": {
             "type": "number",
@@ -566,7 +590,7 @@
           "plan",
           "objective",
           "steps",
-          "seed",
+          "search",
           "runtime_seconds",
           "load",
           "route_paths"
@@ -772,6 +796,63 @@
         ],
         "title": "ScenarioSummary"
       },
+      "SearchSettings": {
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "default": 1
+          },
+          "rounds": {
+            "type": "integer",
+            "title": "Rounds",
+            "default": 1500
+          },
+          "fleet_rounds": {
+            "type": "integer",
+            "title": "Fleet Rounds",
+            "default": 1000
+          },
+          "min_removed": {
+            "type": "integer",
+            "title": "Min Removed",
+            "default": 4
+          },
+          "max_removed": {
+            "type": "integer",
+            "title": "Max Removed",
+            "default": 45
+          },
+          "max_removed_share": {
+            "type": "number",
+            "title": "Max Removed Share",
+            "default": 0.45
+          },
+          "start_worsening": {
+            "type": "number",
+            "title": "Start Worsening",
+            "default": 0.02
+          },
+          "end_worsening": {
+            "type": "number",
+            "title": "End Worsening",
+            "default": 0.0005
+          },
+          "segment": {
+            "type": "integer",
+            "title": "Segment",
+            "default": 100
+          },
+          "reaction": {
+            "type": "number",
+            "title": "Reaction",
+            "default": 0.2
+          }
+        },
+        "type": "object",
+        "title": "SearchSettings",
+        "description": "All settings of the search. A round removes some orders and reinserts them.\n\n`fleet_rounds` limits each attempt to use one vehicle fewer, when that is the goal. A plan that\nis worse by `start_worsening` is first accepted half the time, and by the end the same is true\nof `end_worsening`. Both are shares of the plan's cost."
+      },
       "SolverStep": {
         "properties": {
           "name": {
@@ -801,6 +882,13 @@
               }
             ]
           },
+          "operators": {
+            "items": {
+              "$ref": "#/components/schemas/OperatorUse"
+            },
+            "type": "array",
+            "title": "Operators"
+          },
           "runtime_seconds": {
             "type": "number",
             "title": "Runtime Seconds"
@@ -812,10 +900,11 @@
           "before",
           "after",
           "moves",
+          "operators",
           "runtime_seconds"
         ],
         "title": "SolverStep",
-        "description": "`before` is null for the construction step, which starts from nothing."
+        "description": "`before` is null for the construction step, which starts from nothing.\n\n`operators` is empty except for the adaptive search."
       },
       "Stop": {
         "properties": {

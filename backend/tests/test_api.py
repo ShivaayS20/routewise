@@ -55,7 +55,7 @@ def test_plan(client: TestClient) -> None:
         "distance": 40,
         "duration": 58,
     }
-    assert body["seed"] is None
+    assert body["search"] is None
     [step] = body["steps"]
     assert (step["name"], step["before"], step["moves"]) == ("nearest_feasible", None, None)
     assert step["after"] == body["objective"]

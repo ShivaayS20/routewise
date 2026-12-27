@@ -38,6 +38,7 @@ export function formatDuration(minutes: number): string {
 }
 
 export function formatRuntime(seconds: number): string {
+  if (seconds >= 1) return `${formatNumber(seconds)} s`;
   const milliseconds = seconds * 1000;
   return milliseconds < 1 ? "under 1 ms" : `${formatNumber(milliseconds)} ms`;
 }

@@ -114,7 +114,7 @@ export interface components {
          * Algorithm
          * @enum {string}
          */
-        Algorithm: "nearest_feasible" | "clarke_wright" | "clarke_wright_two_opt" | "clarke_wright_local_search";
+        Algorithm: "nearest_feasible" | "clarke_wright" | "clarke_wright_two_opt" | "clarke_wright_local_search" | "adaptive_search";
         /**
          * CoordinateSystem
          * @enum {string}
@@ -219,6 +219,18 @@ export interface components {
          */
         ObjectiveMode: "vehicles_then_distance" | "operational_distance" | "operational_duration";
         /**
+         * OperatorUse
+         * @description How often an adaptive search used an operator, and how likely it was at the end.
+         */
+        OperatorUse: {
+            /** Name */
+            name: string;
+            /** Used */
+            used: number;
+            /** Weight */
+            weight: number;
+        };
+        /**
          * Order
          * @description The window bounds service start, not arrival.
          */
@@ -266,8 +278,7 @@ export interface components {
             objective: components["schemas"]["Objective"];
             /** Steps */
             steps: components["schemas"]["SolverStep"][];
-            /** Seed */
-            seed: number | null;
+            search: components["schemas"]["SearchSettings"] | null;
             /** Runtime Seconds */
             runtime_seconds: number;
             load: components["schemas"]["LoadSummary"];
@@ -350,8 +361,70 @@ export interface components {
             vehicle_count: number;
         };
         /**
+         * SearchSettings
+         * @description All settings of the search. A round removes some orders and reinserts them.
+         *
+         *     `fleet_rounds` limits each attempt to use one vehicle fewer, when that is the goal. A plan that
+         *     is worse by `start_worsening` is first accepted half the time, and by the end the same is true
+         *     of `end_worsening`. Both are shares of the plan's cost.
+         */
+        SearchSettings: {
+            /**
+             * Seed
+             * @default 1
+             */
+            seed: number;
+            /**
+             * Rounds
+             * @default 1500
+             */
+            rounds: number;
+            /**
+             * Fleet Rounds
+             * @default 1000
+             */
+            fleet_rounds: number;
+            /**
+             * Min Removed
+             * @default 4
+             */
+            min_removed: number;
+            /**
+             * Max Removed
+             * @default 45
+             */
+            max_removed: number;
+            /**
+             * Max Removed Share
+             * @default 0.45
+             */
+            max_removed_share: number;
+            /**
+             * Start Worsening
+             * @default 0.02
+             */
+            start_worsening: number;
+            /**
+             * End Worsening
+             * @default 0.0005
+             */
+            end_worsening: number;
+            /**
+             * Segment
+             * @default 100
+             */
+            segment: number;
+            /**
+             * Reaction
+             * @default 0.2
+             */
+            reaction: number;
+        };
+        /**
          * SolverStep
          * @description `before` is null for the construction step, which starts from nothing.
+         *
+         *     `operators` is empty except for the adaptive search.
          */
         SolverStep: {
             /** Name */
@@ -359,6 +432,8 @@ export interface components {
             before: components["schemas"]["Objective"] | null;
             after: components["schemas"]["Objective"];
             moves: components["schemas"]["MoveCounts"] | null;
+            /** Operators */
+            operators: components["schemas"]["OperatorUse"][];
             /** Runtime Seconds */
             runtime_seconds: number;
         };

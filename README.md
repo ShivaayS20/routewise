@@ -3,7 +3,7 @@
 A constraint-aware delivery planning and route optimisation platform that combines demand
 planning, real road-network travel costs and benchmarked optimisation algorithms.
 
-**Status:** in development. Four planning methods run from the browser, and routes are drawn
+**Status:** in development. Five planning methods run from the browser, and routes are drawn
 on a street map of central Delhi that works offline. The methods also run on 12 public Solomon
 benchmark instances. Plans can use the planned orders or a
 simple demand forecast.
@@ -60,7 +60,7 @@ from `backend`:
 
 This replaces `data/benchmarks/results/solomon.json`. Add instance names, such as `C101 R112`, to run
 only those without saving. To run OR-Tools on the same instances as a reference, which takes about
-2.5 minutes, and update the [comparison](backend/data/benchmarks/results/comparison.md):
+9 minutes, and update the [comparison](backend/data/benchmarks/results/comparison.md):
 
 ```powershell
 .venv\Scripts\python -m app.benchmarks.comparison

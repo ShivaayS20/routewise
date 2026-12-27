@@ -345,3 +345,37 @@ serves everyone, over 82.50 km instead of 76.16 km. The baseline leaves one orde
 **Known defects:** none. The demand history is invented, so none of this is evidence about real demand.
 
 **Next (Day 15):** an adaptive large neighbourhood search to shorten routes further.
+
+## Day 15: adaptive search
+
+**Done**
+
+- Adaptive large neighbourhood search with three ways to remove orders and two to put them back.
+- A seed and a fixed number of rounds, so every result can be repeated exactly.
+- Benchmark runs with three seeds, and OR-Tools rerun with limits of 2, 10 and 30 seconds.
+- The method can be chosen in the app.
+
+**Evidence:** 351 backend and 22 frontend tests pass; formatting, lint and type checks are clean. All
+120 saved results pass the report's check. A separate script confirmed the 36 adaptive search runs,
+and two of them were rerun and gave identical routes.
+
+**Result on the 12 Solomon instances**
+
+| Method | Vehicles | Distance | Average time |
+|---|---|---|---|
+| Full improvement | 102 | 13795.75 | 0.97 s |
+| Adaptive search, seed 1 | 95 | 12816.86 | 16.04 s |
+| OR-Tools, 30 s | 96 | 12879.33 | 30.02 s |
+| Best known | 91 | 12678.75 | |
+
+Against OR-Tools with 30 s, the adaptive search is better on 7, equal on 2 and worse on 3. It uses
+four vehicles more than the best known. Its weakest distance is on C204, 13.64% above the best known.
+
+**Result in Delhi:** 75.36 km against 76.16 km for the shortest distance, and 13 h 5 min against
+16 h 3 min for the shortest route time. Planning takes about 3 seconds.
+
+**Authored lines:** backend 4142, frontend 1164, tests 3267 (backend 2831, frontend 436).
+
+**Known defects:** none. The page waits while the search runs and cannot show its progress yet.
+
+**Next (Day 16):** handling of longer runs, and CSV and JSON exports.

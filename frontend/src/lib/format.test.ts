@@ -29,4 +29,5 @@ it("splits long durations into hours and minutes", () => {
 it("does not show tiny runtimes as zero", () => {
   expect(formatRuntime(0.0002)).toBe("under 1 ms");
   expect(formatRuntime(0.0307)).toBe("30.7 ms");
+  expect(formatRuntime(3.14)).toBe("3.1 s");
 });

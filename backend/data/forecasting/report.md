@@ -72,6 +72,8 @@ in whole units. The main scenario is then planned for the shortest distance with
 | `clarke_wright_two_opt` | Forecast | 60 | 0 | 8 | 94.2% | 84.39 | 1195 |
 | `clarke_wright_local_search` | Planned | 60 | 0 | 8 | 90.2% | 76.16 | 1166 |
 | `clarke_wright_local_search` | Forecast | 60 | 0 | 8 | 94.2% | 82.50 | 1151 |
+| `adaptive_search` | Planned | 60 | 0 | 8 | 90.2% | 75.36 | 1233 |
+| `adaptive_search` | Forecast | 60 | 0 | 8 | 94.2% | 75.69 | 1231 |
 
 The demand differs, so a longer or shorter distance does not make either plan better.
 
@@ -84,3 +86,4 @@ be too full:
 | `clarke_wright` | 2 of 8 |
 | `clarke_wright_two_opt` | 2 of 8 |
 | `clarke_wright_local_search` | 2 of 8 |
+| `adaptive_search` | 3 of 8 |

@@ -28,7 +28,7 @@ from app.domain.models import ObjectiveMode, PlanStatus
 from app.domain.objective import measure
 from app.domain.plan_validation import validate_plan
 from app.optimization.evaluation import Problem, assemble_plan
-from app.planner import Algorithm
+from app.planner import DEFAULT_SEARCH, Algorithm
 from app.routing.costs import PlanarCosts
 
 BEST_KNOWN_PATH = BENCHMARK_DIR / "best_known.json"
@@ -39,6 +39,7 @@ _METHOD_LABELS = {
     Algorithm.CLARKE_WRIGHT: "Savings",
     Algorithm.CLARKE_WRIGHT_TWO_OPT: "Savings, 2-opt",
     Algorithm.CLARKE_WRIGHT_LOCAL_SEARCH: "Full improvement",
+    Algorithm.ADAPTIVE_SEARCH: "Adaptive search",
 }
 
 Run = BenchmarkRun | OrToolsRun
@@ -135,13 +136,18 @@ def render_report(
     longest_limit = max(run.time_limit_seconds for run in reference.runs)
     or_tools_label = f"OR-Tools, {longest_limit} s"
     series: dict[str, list[Run]] = {
-        label: [run for run in routewise.runs if run.algorithm is algorithm]
+        label: [
+            run
+            for run in routewise.runs
+            if run.algorithm is algorithm and run.search in (None, DEFAULT_SEARCH)
+        ]
         for algorithm, label in _METHOD_LABELS.items()
     }
     series[or_tools_label] = [
         run for run in reference.runs if run.time_limit_seconds == longest_limit
     ]
     full = _METHOD_LABELS[Algorithm.CLARKE_WRIGHT_LOCAL_SEARCH]
+    adaptive = _METHOD_LABELS[Algorithm.ADAPTIVE_SEARCH]
     instances = [run.instance for run in series[full]]
     if any([run.instance for run in runs] != instances for runs in series.values()):
         raise ValueError("the methods were not run on the same instances")
@@ -174,7 +180,9 @@ def render_report(
             "Average vehicles / average distance. Groups differ in how customers are spread "
             "(C clustered, R random, RC mixed) and in whether shifts are short (1) or long (2).",
             "",
-            *_group_table({name: series[name] for name in (full, or_tools_label)}, best_known),
+            *_group_table(
+                {name: series[name] for name in (full, adaptive, or_tools_label)}, best_known
+            ),
             "",
             "## By instance",
             "",
@@ -187,6 +195,14 @@ def render_report(
             "A distance gap is shown only when the number of vehicles is the same.",
             "",
             *_gap_table(series, instances, best_known),
+            "",
+            "## Adaptive search with other seeds",
+            "",
+            "Vehicles / distance. The search uses chance, so the seed matters. All other tables "
+            f"use seed {DEFAULT_SEARCH.seed}, which is also the one the application uses. It was "
+            "fixed before these runs, not picked for its results.",
+            "",
+            *_seed_table(routewise, best_known),
             "",
             "## Reading the results",
             "",
@@ -208,8 +224,10 @@ def render_report(
             "Each saved result holds the instance name and SHA-256, method, seed, routes, "
             "measured figures and runtime. RouteWise results also hold every planning step.",
             "",
-            f"- **RouteWise:** no random numbers and no time limit. Each method ran {REPETITIONS} "
-            "times with identical plans, and the time shown is the median. "
+            f"- **RouteWise:** no time limit. Each method ran {REPETITIONS} times with identical "
+            "plans, and the time shown is the median. The adaptive search ran once for each seed, "
+            "always with the same number of rounds, so a seed gives the same plan again. "
+            "Its settings were chosen on 12 other Solomon instances, not on the ones here. "
             f"Python {routewise.python}, {routewise.machine}, {routewise.processor}.",
             f"- **OR-Tools {reference.solver_version}:** one run per instance and time limit, so "
             "another run can give somewhat different distances. "
@@ -220,6 +238,37 @@ def render_report(
             "",
         ]
     )
+
+
+def _seed_table(routewise: BenchmarkReport, best_known: BestKnown) -> list[str]:
+    by_seed: dict[int, dict[str, BenchmarkRun]] = {}
+    for run in routewise.runs:
+        if run.search:
+            by_seed.setdefault(run.search.seed, {})[run.instance] = run
+    rows = []
+    for instance in next(iter(by_seed.values())):
+        known = best_known.results[instance]
+        found = [runs[instance].objective for runs in by_seed.values()]
+        rows.append(
+            [
+                instance,
+                *(f"{o.vehicles_used} / {o.distance:.2f}" for o in found),
+                f"{known.vehicles} / {known.distance:.2f}",
+            ]
+        )
+    totals = [[run.objective for run in runs.values()] for runs in by_seed.values()]
+    best = best_known.results.values()
+    rows.append(
+        [
+            "**Total**",
+            *(
+                f"{sum(o.vehicles_used for o in t)} / {sum(o.distance for o in t):.2f}"
+                for t in totals
+            ),
+            f"{sum(b.vehicles for b in best)} / {sum(b.distance for b in best):.2f}",
+        ]
+    )
+    return _table(["Instance", *(f"Seed {seed}" for seed in by_seed), "Best known"], rows)
 
 
 def _overall_table(series: dict[str, list[Run]], best_known: BestKnown) -> list[str]:

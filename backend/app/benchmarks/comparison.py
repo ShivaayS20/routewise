@@ -24,15 +24,15 @@ from app.benchmarks.runner import (
 from app.benchmarks.solomon import load_solomon
 from app.domain.models import ObjectiveMode, PlanStatus
 from app.domain.objective import Objective
-from app.planner import Algorithm
+from app.planner import DEFAULT_SEARCH, Algorithm
 from app.routing.costs import PlanarCosts
 
 OR_TOOLS_PATH = BENCHMARK_DIR / "results" / "or_tools.json"
 REPORT_PATH = BENCHMARK_DIR / "results" / "comparison.md"
 
-COMPARED_ALGORITHM = Algorithm.CLARKE_WRIGHT_LOCAL_SEARCH
-# About as long as RouteWise's slowest run, and a longer search as a stronger reference.
-TIME_LIMITS_SECONDS = (2, 10)
+COMPARED_ALGORITHM = Algorithm.ADAPTIVE_SEARCH
+# The longest gives OR-Tools at least as much time as RouteWise's slowest search took.
+TIME_LIMITS_SECONDS = (2, 10, 30)
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,7 +87,11 @@ def run_or_tools(paths: list[Path], time_limits: tuple[int, ...]) -> Iterator[Or
 
 def render_comparison(routewise: BenchmarkReport, reference: OrToolsReport) -> str:
     """Write the comparison as Markdown, using nothing but the saved results."""
-    ours = {run.instance: run for run in routewise.runs if run.algorithm is COMPARED_ALGORITHM}
+    ours = {
+        run.instance: run
+        for run in routewise.runs
+        if run.algorithm is COMPARED_ALGORITHM and run.search == DEFAULT_SEARCH
+    }
     limits = sorted({run.time_limit_seconds for run in reference.runs})
     theirs = {(run.instance, run.time_limit_seconds): run for run in reference.runs}
     for other in reference.runs:
@@ -100,7 +104,8 @@ def render_comparison(routewise: BenchmarkReport, reference: OrToolsReport) -> s
         "",
         "Generated from `solomon.json` and `or_tools.json` by `app.benchmarks.comparison`.",
         "",
-        "Each cell shows vehicles, then distance. RouteWise is the full improvement method.",
+        "Each cell shows vehicles, then distance. RouteWise is the adaptive search with "
+        f"seed {DEFAULT_SEARCH.seed}.",
         "",
         "| Instance | RouteWise | Time |" + "".join(f" OR-Tools, {n} s |" for n in limits),
         "| --- | --- | --- |" + " --- |" * len(limits),
@@ -132,8 +137,10 @@ def render_comparison(routewise: BenchmarkReport, reference: OrToolsReport) -> s
         "fits.",
         "- **Vehicles first.** OR-Tools minimises one number, so each used vehicle costs more than "
         "any possible total distance. That cost is only used inside its search.",
-        "- **Stopping.** RouteWise stops when no move helps. OR-Tools always searches until its "
-        "time limit, so its results can vary between runs and machines.",
+        "- **Stopping.** RouteWise stops after a fixed number of rounds, so its results repeat "
+        "exactly. OR-Tools always searches until its time limit, so its results can vary between "
+        "runs and machines.",
+        "- **Time.** The two were not given equal time. RouteWise's own time is in the table.",
         "- **Language.** RouteWise is written in Python and OR-Tools' search in C++, so the times "
         "compare the programs, not the algorithms.",
         "",

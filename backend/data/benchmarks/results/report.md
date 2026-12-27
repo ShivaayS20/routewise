@@ -9,10 +9,11 @@ The benchmark is 12 of Solomon's 56 instances with 100 customers. The goal is to
 | Method | Fully served | Customers | Vehicles | Distance | Extra vehicles | Distance gap | Average time |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Baseline | 10 of 12 | 1177 of 1200 | 179 | 21480.61 | 71 | none | 0.02 s |
-| Savings | 12 of 12 | 1200 of 1200 | 160 | 14753.79 | 69 | none | 0.03 s |
-| Savings, 2-opt | 12 of 12 | 1200 of 1200 | 160 | 14618.01 | 69 | none | 0.05 s |
-| Full improvement | 12 of 12 | 1200 of 1200 | 102 | 13795.75 | 11 | +13.43% (7) | 0.86 s |
-| OR-Tools, 10 s | 12 of 12 | 1200 of 1200 | 96 | 13068.60 | 5 | +4.35% (8) | 10.02 s |
+| Savings | 12 of 12 | 1200 of 1200 | 160 | 14753.79 | 69 | none | 0.04 s |
+| Savings, 2-opt | 12 of 12 | 1200 of 1200 | 160 | 14618.01 | 69 | none | 0.06 s |
+| Full improvement | 12 of 12 | 1200 of 1200 | 102 | 13795.75 | 11 | +13.43% (7) | 0.97 s |
+| Adaptive search | 12 of 12 | 1200 of 1200 | 95 | 12816.86 | 4 | +3.16% (8) | 16.04 s |
+| OR-Tools, 30 s | 12 of 12 | 1200 of 1200 | 96 | 12879.33 | 5 | +2.94% (8) | 30.02 s |
 
 - **Fully served** counts instances where every customer is served. Other instances have no gap, and make a method's totals look better than they are.
 - **Extra vehicles** is the total above the best-known results, over fully served instances.
@@ -22,52 +23,72 @@ The benchmark is 12 of Solomon's 56 instances with 100 customers. The goal is to
 
 Average vehicles / average distance. Groups differ in how customers are spread (C clustered, R random, RC mixed) and in whether shifts are short (1) or long (2).
 
-| Group | Instances | Full improvement | OR-Tools, 10 s | Best known |
-| --- | --- | --- | --- | --- |
-| C1 | C101, C104 | 10.0 / 921.76 | 10.0 / 855.07 | 10.0 / 826.86 |
-| C2 | C201, C204 | 3.0 / 702.36 | 3.0 / 603.95 | 3.0 / 591.08 |
-| R1 | R101, R112 | 16.0 / 1398.39 | 14.5 / 1343.78 | 14.0 / 1316.47 |
-| R2 | R201, R211 | 3.5 / 1117.61 | 3.5 / 1057.39 | 3.0 / 1069.04 |
-| RC1 | RC101, RC108 | 15.0 / 1509.29 | 13.5 / 1450.60 | 12.0 / 1418.38 |
-| RC2 | RC201, RC208 | 3.5 / 1248.46 | 3.5 / 1223.51 | 3.5 / 1117.54 |
+| Group | Instances | Full improvement | Adaptive search | OR-Tools, 30 s | Best known |
+| --- | --- | --- | --- | --- | --- |
+| C1 | C101, C104 | 10.0 / 921.76 | 10.0 / 826.86 | 10.0 / 855.07 | 10.0 / 826.86 |
+| C2 | C201, C204 | 3.0 / 702.36 | 3.0 / 631.35 | 3.0 / 600.10 | 3.0 / 591.08 |
+| R1 | R101, R112 | 16.0 / 1398.39 | 14.5 / 1334.52 | 14.5 / 1328.44 | 14.0 / 1316.47 |
+| R2 | R201, R211 | 3.5 / 1117.61 | 3.5 / 1051.90 | 3.5 / 1046.65 | 3.0 / 1069.04 |
+| RC1 | RC101, RC108 | 15.0 / 1509.29 | 13.0 / 1406.61 | 13.5 / 1423.55 | 12.0 / 1418.38 |
+| RC2 | RC201, RC208 | 3.5 / 1248.46 | 3.5 / 1157.19 | 3.5 / 1185.85 | 3.5 / 1117.54 |
 
 ## By instance
 
 Vehicles / distance.
 
-| Instance | Baseline | Savings | Savings, 2-opt | Full improvement | OR-Tools, 10 s | Best known |
-| --- | --- | --- | --- | --- | --- | --- |
-| C101 | 21 / 1870.69 | 12 / 930.12 | 12 / 930.12 | 10 / 828.94 | 10 / 828.94 | 10 / 828.94 |
-| C104 | 15 / 1702.63 | 13 / 995.13 | 13 / 969.95 | 10 / 1014.58 | 10 / 881.21 | 10 / 824.78 |
-| C201 | 15 / 1880.47 | 6 / 751.82 | 6 / 751.82 | 3 / 591.56 | 3 / 591.56 | 3 / 591.56 |
-| C204 | 9 / 1446.73 | 4 / 712.83 | 4 / 673.23 | 3 / 813.17 | 3 / 616.35 | 3 / 590.60 |
-| R101 | 25 / 1758.06 (17 unserved) | 25 / 1920.10 | 25 / 1920.10 | 21 / 1793.50 | 19 / 1680.67 | 19 / 1650.80 |
-| R112 | 13 / 1351.14 | 12 / 1078.37 | 12 / 1065.68 | 11 / 1003.28 | 10 / 1006.89 | 9 / 982.14 |
-| R201 | 16 / 2066.03 | 19 / 1462.88 | 19 / 1455.73 | 4 / 1396.97 | 4 / 1254.57 | 4 / 1252.37 |
-| R211 | 5 / 1268.64 | 8 / 887.82 | 8 / 876.15 | 3 / 838.25 | 3 / 860.21 | 2 / 885.71 |
-| RC101 | 25 / 2479.98 (6 unserved) | 25 / 2117.08 | 25 / 2117.08 | 18 / 1769.34 | 16 / 1682.13 | 14 / 1696.95 |
-| RC108 | 15 / 1792.98 | 13 / 1288.60 | 13 / 1272.20 | 12 / 1249.24 | 11 / 1219.06 | 10 / 1139.82 |
-| RC201 | 15 / 2468.25 | 18 / 1776.80 | 18 / 1762.11 | 4 / 1605.72 | 4 / 1486.75 | 4 / 1406.94 |
-| RC208 | 5 / 1395.02 | 5 / 832.23 | 5 / 823.85 | 3 / 891.21 | 3 / 960.27 | 3 / 828.14 |
+| Instance | Baseline | Savings | Savings, 2-opt | Full improvement | Adaptive search | OR-Tools, 30 s | Best known |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| C101 | 21 / 1870.69 | 12 / 930.12 | 12 / 930.12 | 10 / 828.94 | 10 / 828.94 | 10 / 828.94 | 10 / 828.94 |
+| C104 | 15 / 1702.63 | 13 / 995.13 | 13 / 969.95 | 10 / 1014.58 | 10 / 824.78 | 10 / 881.21 | 10 / 824.78 |
+| C201 | 15 / 1880.47 | 6 / 751.82 | 6 / 751.82 | 3 / 591.56 | 3 / 591.56 | 3 / 591.56 | 3 / 591.56 |
+| C204 | 9 / 1446.73 | 4 / 712.83 | 4 / 673.23 | 3 / 813.17 | 3 / 671.14 | 3 / 608.65 | 3 / 590.60 |
+| R101 | 25 / 1758.06 (17 unserved) | 25 / 1920.10 | 25 / 1920.10 | 21 / 1793.50 | 19 / 1669.48 | 19 / 1653.53 | 19 / 1650.80 |
+| R112 | 13 / 1351.14 | 12 / 1078.37 | 12 / 1065.68 | 11 / 1003.28 | 10 / 999.57 | 10 / 1003.34 | 9 / 982.14 |
+| R201 | 16 / 2066.03 | 19 / 1462.88 | 19 / 1455.73 | 4 / 1396.97 | 4 / 1287.29 | 4 / 1254.57 | 4 / 1252.37 |
+| R211 | 5 / 1268.64 | 8 / 887.82 | 8 / 876.15 | 3 / 838.25 | 3 / 816.51 | 3 / 838.74 | 2 / 885.71 |
+| RC101 | 25 / 2479.98 (6 unserved) | 25 / 2117.08 | 25 / 2117.08 | 18 / 1769.34 | 15 / 1665.74 | 16 / 1669.37 | 14 / 1696.95 |
+| RC108 | 15 / 1792.98 | 13 / 1288.60 | 13 / 1272.20 | 12 / 1249.24 | 11 / 1147.49 | 11 / 1177.72 | 10 / 1139.82 |
+| RC201 | 15 / 2468.25 | 18 / 1776.80 | 18 / 1762.11 | 4 / 1605.72 | 4 / 1443.85 | 4 / 1472.20 | 4 / 1406.94 |
+| RC208 | 5 / 1395.02 | 5 / 832.23 | 5 / 823.85 | 3 / 891.21 | 3 / 870.53 | 3 / 899.50 | 3 / 828.14 |
 
 ## Gap to best known, by instance
 
 A distance gap is shown only when the number of vehicles is the same.
 
-| Instance | Baseline | Savings | Savings, 2-opt | Full improvement | OR-Tools, 10 s |
-| --- | --- | --- | --- | --- | --- |
-| C101 | +11 vehicles | +2 vehicles | +2 vehicles | +0.00% | +0.00% |
-| C104 | +5 vehicles | +3 vehicles | +3 vehicles | +23.01% | +6.84% |
-| C201 | +12 vehicles | +3 vehicles | +3 vehicles | +0.00% | +0.00% |
-| C204 | +6 vehicles | +1 vehicle | +1 vehicle | +37.69% | +4.36% |
-| R101 | not fully served | +6 vehicles | +6 vehicles | +2 vehicles | +1.81% |
-| R112 | +4 vehicles | +3 vehicles | +3 vehicles | +2 vehicles | +1 vehicle |
-| R201 | +12 vehicles | +15 vehicles | +15 vehicles | +11.55% | +0.18% |
-| R211 | +3 vehicles | +6 vehicles | +6 vehicles | +1 vehicle | +1 vehicle |
-| RC101 | not fully served | +11 vehicles | +11 vehicles | +4 vehicles | +2 vehicles |
-| RC108 | +5 vehicles | +3 vehicles | +3 vehicles | +2 vehicles | +1 vehicle |
-| RC201 | +11 vehicles | +14 vehicles | +14 vehicles | +14.13% | +5.67% |
-| RC208 | +2 vehicles | +2 vehicles | +2 vehicles | +7.62% | +15.96% |
+| Instance | Baseline | Savings | Savings, 2-opt | Full improvement | Adaptive search | OR-Tools, 30 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| C101 | +11 vehicles | +2 vehicles | +2 vehicles | +0.00% | +0.00% | +0.00% |
+| C104 | +5 vehicles | +3 vehicles | +3 vehicles | +23.01% | +0.00% | +6.84% |
+| C201 | +12 vehicles | +3 vehicles | +3 vehicles | +0.00% | +0.00% | +0.00% |
+| C204 | +6 vehicles | +1 vehicle | +1 vehicle | +37.69% | +13.64% | +3.06% |
+| R101 | not fully served | +6 vehicles | +6 vehicles | +2 vehicles | +1.13% | +0.17% |
+| R112 | +4 vehicles | +3 vehicles | +3 vehicles | +2 vehicles | +1 vehicle | +1 vehicle |
+| R201 | +12 vehicles | +15 vehicles | +15 vehicles | +11.55% | +2.79% | +0.18% |
+| R211 | +3 vehicles | +6 vehicles | +6 vehicles | +1 vehicle | +1 vehicle | +1 vehicle |
+| RC101 | not fully served | +11 vehicles | +11 vehicles | +4 vehicles | +1 vehicle | +2 vehicles |
+| RC108 | +5 vehicles | +3 vehicles | +3 vehicles | +2 vehicles | +1 vehicle | +1 vehicle |
+| RC201 | +11 vehicles | +14 vehicles | +14 vehicles | +14.13% | +2.62% | +4.64% |
+| RC208 | +2 vehicles | +2 vehicles | +2 vehicles | +7.62% | +5.12% | +8.62% |
+
+## Adaptive search with other seeds
+
+Vehicles / distance. The search uses chance, so the seed matters. All other tables use seed 1, which is also the one the application uses. It was fixed before these runs, not picked for its results.
+
+| Instance | Seed 1 | Seed 2 | Seed 3 | Best known |
+| --- | --- | --- | --- | --- |
+| C101 | 10 / 828.94 | 10 / 828.94 | 10 / 828.94 | 10 / 828.94 |
+| C104 | 10 / 824.78 | 10 / 824.78 | 10 / 824.78 | 10 / 824.78 |
+| C201 | 3 / 591.56 | 3 / 591.56 | 3 / 591.56 | 3 / 591.56 |
+| C204 | 3 / 671.14 | 3 / 671.01 | 3 / 671.14 | 3 / 590.60 |
+| R101 | 19 / 1669.48 | 19 / 1656.86 | 19 / 1657.05 | 19 / 1650.80 |
+| R112 | 10 / 999.57 | 10 / 982.12 | 10 / 976.55 | 9 / 982.14 |
+| R201 | 4 / 1287.29 | 4 / 1273.33 | 4 / 1277.27 | 4 / 1252.37 |
+| R211 | 3 / 816.51 | 3 / 815.33 | 3 / 814.04 | 2 / 885.71 |
+| RC101 | 15 / 1665.74 | 15 / 1659.39 | 15 / 1646.88 | 14 / 1696.95 |
+| RC108 | 11 / 1147.49 | 11 / 1127.98 | 11 / 1136.58 | 10 / 1139.82 |
+| RC201 | 4 / 1443.85 | 4 / 1491.70 | 4 / 1455.45 | 4 / 1406.94 |
+| RC208 | 3 / 870.53 | 3 / 859.81 | 3 / 852.25 | 3 / 828.14 |
+| **Total** | 95 / 12816.86 | 95 / 12782.80 | 95 / 12732.48 | 91 / 12678.75 |
 
 ## Reading the results
 
@@ -82,6 +103,6 @@ From `backend`, `python -m app.benchmarks.runner C101` reruns every RouteWise me
 
 Each saved result holds the instance name and SHA-256, method, seed, routes, measured figures and runtime. RouteWise results also hold every planning step.
 
-- **RouteWise:** no random numbers and no time limit. Each method ran 3 times with identical plans, and the time shown is the median. Python 3.13.5, Windows AMD64, AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD.
+- **RouteWise:** no time limit. Each method ran 3 times with identical plans, and the time shown is the median. The adaptive search ran once for each seed, always with the same number of rounds, so a seed gives the same plan again. Its settings were chosen on 12 other Solomon instances, not on the ones here. Python 3.13.5, Windows AMD64, AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD.
 - **OR-Tools 9.15.6755:** one run per instance and time limit, so another run can give somewhat different distances. First solution `PARALLEL_CHEAPEST_INSERTION`, search `GUIDED_LOCAL_SEARCH`, no random seed setting. Python 3.13.5, Windows AMD64, AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD.
 - **Distances:** Euclidean, double precision, not rounded.

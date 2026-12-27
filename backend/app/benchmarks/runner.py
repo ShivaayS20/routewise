@@ -6,7 +6,7 @@ Usage, from `backend`: python -m app.benchmarks.runner [INSTANCE ...]
 import platform
 import sys
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 from pathlib import Path
 from statistics import median
@@ -16,7 +16,8 @@ from pydantic import TypeAdapter
 from app.benchmarks.solomon import load_solomon
 from app.domain.models import ObjectiveMode, PlanStatus
 from app.domain.objective import Objective
-from app.planner import Algorithm, SolverStep, run_planner
+from app.optimization.alns import SearchSettings
+from app.planner import DEFAULT_SEARCH, Algorithm, SolverStep, run_planner
 from app.routing.costs import PlanarCosts
 
 BENCHMARK_DIR = Path(__file__).resolve().parents[2] / "data" / "benchmarks"
@@ -24,22 +25,25 @@ INSTANCE_DIR = BENCHMARK_DIR / "solomon"
 RESULTS_PATH = BENCHMARK_DIR / "results" / "solomon.json"
 
 OBJECTIVE_MODE = ObjectiveMode.VEHICLES_THEN_DISTANCE
-# The methods always give the same plan, so repeating them only steadies the runtimes.
+# Methods without chance always give the same plan, so repeating them only steadies the runtimes.
 REPETITIONS = 3
+# The adaptive search runs once with each seed. The first is the one the application uses.
+SEEDS = (DEFAULT_SEARCH.seed, DEFAULT_SEARCH.seed + 1, DEFAULT_SEARCH.seed + 2)
 
 
 @dataclass(frozen=True, slots=True)
 class BenchmarkRun:
     """One validated result. `routes` lists customer numbers in visiting order.
 
-    `runtime_seconds` is the median of `repeated_runtimes_seconds`.
+    `runtime_seconds` is the median of `repeated_runtimes_seconds`. `search` holds the seed and
+    settings of the adaptive search.
     """
 
     instance: str
     instance_sha256: str
     customers: int
     algorithm: Algorithm
-    seed: int | None
+    search: SearchSettings | None
     status: PlanStatus
     objective: Objective
     runtime_seconds: float
@@ -65,9 +69,10 @@ def run_benchmarks(paths: Iterable[Path]) -> Iterator[BenchmarkRun]:
     for path in paths:
         scenario = load_solomon(path)
         costs = PlanarCosts(scenario)
-        for algorithm in Algorithm:
+        for algorithm, search, repetitions in _schedule():
             repeats = [
-                run_planner(scenario, costs, algorithm, OBJECTIVE_MODE) for _ in range(REPETITIONS)
+                run_planner(scenario, costs, algorithm, OBJECTIVE_MODE, search)
+                for _ in range(repetitions)
             ]
             run = repeats[0]
             if any(repeat.plan != run.plan for repeat in repeats):
@@ -78,7 +83,7 @@ def run_benchmarks(paths: Iterable[Path]) -> Iterator[BenchmarkRun]:
                 instance_sha256=sha256(path.read_bytes()).hexdigest(),
                 customers=len(scenario.orders),
                 algorithm=algorithm,
-                seed=run.seed,
+                search=run.search,
                 status=run.plan.status,
                 objective=run.objective,
                 runtime_seconds=median(runtimes),
@@ -88,6 +93,16 @@ def run_benchmarks(paths: Iterable[Path]) -> Iterator[BenchmarkRun]:
                     tuple(stop.order_id for stop in route.stops) for route in run.plan.routes
                 ),
             )
+
+
+def _schedule() -> Iterator[tuple[Algorithm, SearchSettings, int]]:
+    """Yield each method with its settings and number of repetitions."""
+    for algorithm in Algorithm:
+        if algorithm is Algorithm.ADAPTIVE_SEARCH:
+            for seed in SEEDS:
+                yield algorithm, replace(DEFAULT_SEARCH, seed=seed), 1
+        else:
+            yield algorithm, DEFAULT_SEARCH, REPETITIONS
 
 
 def write_report(runs: Iterable[BenchmarkRun], path: Path) -> None:

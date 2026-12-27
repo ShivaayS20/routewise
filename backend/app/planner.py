@@ -8,9 +8,16 @@ from time import perf_counter
 from app.domain.models import ObjectiveMode, Plan, Route, Scenario
 from app.domain.objective import Objective, measure
 from app.domain.plan_validation import Violation, validate_plan
+from app.optimization.alns import SearchSettings, adaptive_search
 from app.optimization.baseline import nearest_feasible
 from app.optimization.elimination import eliminate_vehicles
-from app.optimization.evaluation import MoveCounts, Problem, StepResult, assemble_plan
+from app.optimization.evaluation import (
+    MoveCounts,
+    OperatorUse,
+    Problem,
+    StepResult,
+    assemble_plan,
+)
 from app.optimization.local_search import two_opt
 from app.optimization.savings import clarke_wright
 from app.optimization.segment_moves import or_opt, relocate
@@ -22,45 +29,57 @@ class Algorithm(StrEnum):
     CLARKE_WRIGHT = "clarke_wright"
     CLARKE_WRIGHT_TWO_OPT = "clarke_wright_two_opt"
     CLARKE_WRIGHT_LOCAL_SEARCH = "clarke_wright_local_search"
+    ADAPTIVE_SEARCH = "adaptive_search"
+
+
+DEFAULT_SEARCH = SearchSettings()
 
 
 @dataclass(frozen=True, slots=True)
 class Method:
-    """How to build a plan, and the steps then repeated in turn until none of them helps."""
+    """How to build a plan, and the steps then repeated in turn until none of them helps.
+
+    With `searches`, an adaptive search follows, and then the same steps once more.
+    """
 
     construct: Callable[[Problem], StepResult]
     improvements: tuple[Callable[[Problem, list[Route]], StepResult], ...] = ()
+    searches: bool = False
 
 
+_LOCAL_SEARCH = (eliminate_vehicles, two_opt, relocate, or_opt)
 _METHODS = {
     Algorithm.NEAREST_FEASIBLE: Method(nearest_feasible),
     Algorithm.CLARKE_WRIGHT: Method(clarke_wright),
     Algorithm.CLARKE_WRIGHT_TWO_OPT: Method(clarke_wright, (two_opt,)),
-    Algorithm.CLARKE_WRIGHT_LOCAL_SEARCH: Method(
-        clarke_wright, (eliminate_vehicles, two_opt, relocate, or_opt)
-    ),
+    Algorithm.CLARKE_WRIGHT_LOCAL_SEARCH: Method(clarke_wright, _LOCAL_SEARCH),
+    Algorithm.ADAPTIVE_SEARCH: Method(clarke_wright, _LOCAL_SEARCH, searches=True),
 }
 
 
 @dataclass(frozen=True, slots=True)
 class SolverStep:
-    """`before` is null for the construction step, which starts from nothing."""
+    """`before` is null for the construction step, which starts from nothing.
+
+    `operators` is empty except for the adaptive search.
+    """
 
     name: str
     before: Objective | None
     after: Objective
     moves: MoveCounts | None
+    operators: tuple[OperatorUse, ...]
     runtime_seconds: float
 
 
 @dataclass(frozen=True, slots=True)
 class PlanRun:
-    """A validated plan. `seed` is null for deterministic algorithms."""
+    """A validated plan. `search` holds the seed and settings if the algorithm uses chance."""
 
     plan: Plan
     objective: Objective
     steps: tuple[SolverStep, ...]
-    seed: int | None
+    search: SearchSettings | None
     runtime_seconds: float
 
 
@@ -74,7 +93,11 @@ class InvalidPlanError(RuntimeError):
 
 
 def run_planner(
-    scenario: Scenario, costs: TravelCosts, algorithm: Algorithm, mode: ObjectiveMode
+    scenario: Scenario,
+    costs: TravelCosts,
+    algorithm: Algorithm,
+    mode: ObjectiveMode,
+    search: SearchSettings = DEFAULT_SEARCH,
 ) -> PlanRun:
     """Run each step of the algorithm, validating and measuring the plan after every one."""
     problem = Problem(scenario, costs, mode)
@@ -89,23 +112,33 @@ def run_planner(
         if violations := validate_plan(scenario, plan, costs):
             raise InvalidPlanError(algorithm, violations)
         before = steps[-1].after if steps else None
-        steps.append(SolverStep(name, before, measure(plan), result.moves, runtime))
+        steps.append(
+            SolverStep(name, before, measure(plan), result.moves, result.operators, runtime)
+        )
+        return plan
+
+    def improve_until_settled(plan: Plan) -> Plan:
+        # Each step already runs until it finds nothing more itself, so an accepted move only makes
+        # the other steps worth trying again.
+        settled = 0
+        for improve in cycle(method.improvements):
+            plan = record(improve.__name__, partial(improve, problem, list(plan.routes)))
+            moves = steps[-1].moves
+            settled = 1 if moves and moves.accepted else settled + 1
+            if settled >= len(method.improvements):
+                break
         return plan
 
     plan = record(method.construct.__name__, partial(method.construct, problem))
-    # Each step already runs until it finds nothing more itself, so an accepted move only makes the
-    # other steps worth trying again.
-    settled = 0
-    for improve in cycle(method.improvements):
-        plan = record(improve.__name__, partial(improve, problem, list(plan.routes)))
-        moves = steps[-1].moves
-        settled = 1 if moves and moves.accepted else settled + 1
-        if settled >= len(method.improvements):
-            break
+    plan = improve_until_settled(plan)
+    if method.searches:
+        routes = list(plan.routes)
+        plan = record("adaptive_search", partial(adaptive_search, problem, routes, search))
+        plan = improve_until_settled(plan)
     return PlanRun(
         plan,
         steps[-1].after,
         tuple(steps),
-        seed=None,
+        search=search if method.searches else None,
         runtime_seconds=sum(step.runtime_seconds for step in steps),
     )

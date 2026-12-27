@@ -88,9 +88,19 @@ class MoveCounts:
 
 
 @dataclass(frozen=True, slots=True)
+class OperatorUse:
+    """How often an adaptive search used an operator, and how likely it was at the end."""
+
+    name: str
+    used: int
+    weight: float
+
+
+@dataclass(frozen=True, slots=True)
 class StepResult:
     routes: list[Route]
     moves: MoveCounts | None = None
+    operators: tuple[OperatorUse, ...] = ()
 
 
 def assemble_plan(

@@ -135,7 +135,7 @@ def create_app(scenario_dir: Path = SCENARIO_DIR, road_map_path: Path = ROAD_MAP
             run.plan,
             run.objective,
             run.steps,
-            run.seed,
+            run.search,
             run.runtime_seconds,
             load=measure_load(scenario, run.plan),
             route_paths=trace_routes(scenario, run.plan, travel, road_map)

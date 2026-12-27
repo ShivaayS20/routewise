@@ -96,7 +96,10 @@ def test_runner_saves_structured_repeatable_results(small_benchmark: Path) -> No
             assert run.pop("runtime_seconds") in run.pop("repeated_runtimes_seconds")
             for step in run["steps"]:
                 assert step.pop("runtime_seconds") >= 0
-        assert [run["algorithm"] for run in report["runs"]] == list(Algorithm)
+        methods = list(dict.fromkeys(run["algorithm"] for run in report["runs"]))
+        assert methods == list(Algorithm)
+        seeds = [run["search"]["seed"] for run in report["runs"] if run["search"]]
+        assert seeds == list(runner.SEEDS)
         for run in report["runs"]:
             assert run["status"] == PlanStatus.FEASIBLE
             assert sorted(chain.from_iterable(run["routes"])) == ["1", "2", "3"]

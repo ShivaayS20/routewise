@@ -71,7 +71,7 @@ const run: PlanRun = {
   },
   objective: { served_orders: 1, unserved_orders: 1, vehicles_used: 1, distance: 12, duration: 18 },
   steps: [],
-  seed: null,
+  search: null,
   runtime_seconds: 0.002,
   load: { served_demand: 4, unserved_demand: 9, utilisation: 0.5 },
   route_paths: null,

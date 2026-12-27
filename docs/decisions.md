@@ -98,6 +98,32 @@ helps. Stops stay on their vehicle, so 2-opt cannot change the vehicle count or 
 Elimination, 2-opt, relocate and Or-opt run in turn, repeating until none of them finds anything.
 Each accepted move improves the goal, so this always ends.
 
+## Adaptive search
+
+Adaptive large neighbourhood search starts from the full improvement plan. Each round removes some
+orders, puts them back, and decides whether to continue from the result. The full improvement steps
+then run once more.
+
+- **Removing:** random orders, orders whose removal saves the most, or orders close to each other in
+  place and time.
+- **Putting back:** the cheapest insertion first, or first the order that would lose most by not
+  getting its best vehicles (regret over three choices).
+- **Choosing between them:** each operator's chance follows its weight. Every 100 rounds the weight
+  moves towards what the operator earned: 10 for a new best plan, 4 for a better one and 2 for an
+  accepted worse one. Weights never fall below 0.1.
+- **Accepting worse plans:** simulated annealing. At first a plan 2% worse is accepted half the time,
+  falling to 0.05% at the end. The best plan is kept separately and is what the search returns.
+- **Fewer vehicles:** when that is the goal, the smallest route is dropped and up to 1,000 rounds try
+  to fit its orders elsewhere. This repeats until it fails. Then 1,500 rounds reduce the cost.
+- **Repeatable:** the seed and a fixed number of rounds decide everything, so a slow computer gives
+  the same plan as a fast one. Each result records its seed, settings, and operator use and weights.
+- **Speed:** each insertion is priced in constant time from saved schedule data. Tests compare these
+  prices with rebuilding the whole route, and finished routes are built and validated as usual.
+
+The settings were chosen on 12 Solomon instances that are not in the benchmark report, so the
+reported results are not tuned to themselves. The report runs seeds 1, 2 and 3 and uses seed 1, the
+application's own, in its main tables.
+
 ## Step records
 
 The planner validates and measures the plan after every step. Each run lists its steps with the
@@ -217,8 +243,9 @@ and then the report, from `backend`:
 - The depot's time window is every vehicle's shift. All vehicles may be used.
 - Files are rejected when a value is missing or not a number, customers are not numbered in order,
   or the depot has demand or service time.
-- Methods run one at a time and have no time limit, since each stops by itself. They use no random
-  numbers. Each is run three times, the plans must be identical, and the median time is reported.
+- Methods run one at a time and have no time limit, since each stops by itself. Methods without
+  chance run three times, the plans must be identical, and the median time is reported. The adaptive
+  search runs once with each of three seeds.
 - The [benchmark report](../backend/data/benchmarks/results/report.md) is generated. Before writing
   it, every saved result is rebuilt from its routes and instance file, validated and compared.
 - Gaps are measured against [published results](../backend/data/benchmarks/best_known.json) with the

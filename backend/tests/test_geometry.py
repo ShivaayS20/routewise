@@ -9,6 +9,7 @@ from app import main
 from app.demo_scenario import build_scenario
 from app.domain.models import Location, ObjectiveMode, Plan, Scenario
 from app.main import create_app
+from app.optimization.alns import SearchSettings
 from app.planner import Algorithm, PlanRun, run_planner
 from app.routing.geometry import RoutePathError, street_map, trace_routes
 from app.routing.road_map import (
@@ -45,7 +46,8 @@ def costs(scenario: Scenario, delhi: RoadMap) -> RoadCosts:
 
 @pytest.fixture(scope="module")
 def runs(scenario: Scenario, costs: RoadCosts) -> dict[Algorithm, PlanRun]:
-    return {method: run_planner(scenario, costs, method, DISTANCE) for method in Algorithm}
+    search = SearchSettings(rounds=200)
+    return {method: run_planner(scenario, costs, method, DISTANCE, search) for method in Algorithm}
 
 
 def test_roads_to_a_node_are_the_ones_behind_its_travel() -> None:
@@ -70,8 +72,10 @@ def test_every_method_serves_the_demo_and_improvement_shortens_it(
     runs: dict[Algorithm, PlanRun],
 ) -> None:
     assert all(run.objective.unserved_orders == 0 for run in runs.values())
-    baseline, savings, two_opt, full = (runs[method].objective.distance for method in Algorithm)
-    assert full < two_opt < savings < baseline
+    baseline, savings, two_opt, full, adaptive = (
+        runs[method].objective.distance for method in Algorithm
+    )
+    assert adaptive <= full < two_opt < savings < baseline
 
 
 @pytest.mark.parametrize("method", Algorithm)
