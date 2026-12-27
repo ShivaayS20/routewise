@@ -300,3 +300,25 @@ medians of three runs and vary with how busy the computer is.
 **Known defects:** none. Where vehicles share a street, the last one drawn covers the others.
 
 **Next (Day 13):** a demand forecast with a simple moving average, tested in date order.
+
+## Day 13: demand forecast
+
+**Done**
+
+- An invented 24-week demand history for the 60 customers of the main scenario, clearly labelled.
+- Demand added up by day in four zones around the depot.
+- Six moving averages, with the choice made on validation days and scored on later test days.
+- A generated report with MAE, WAPE and bias, overall and for each zone.
+
+**Evidence:** 307 backend and 20 frontend tests pass; formatting, lint and type checks are clean.
+Changing future days never changes a forecast, and test days do not affect the choice. Three leaks
+added on purpose were all caught. The test scores match a separate calculation from the raw file.
+
+**Result:** averaging the same weekday over the last eight weeks was chosen. On the test days its WAPE
+is 9.6%, against 21.0% for the best average of the latest days. This says nothing about real demand.
+
+**Authored lines:** backend 3341, frontend 975, tests 2890 (backend 2518, frontend 372).
+
+**Known defects:** none. The forecast does not affect planning yet.
+
+**Next (Day 14):** plan with the forecast demand and compare it with the planned orders.

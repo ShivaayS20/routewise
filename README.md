@@ -5,7 +5,8 @@ planning, real road-network travel costs and benchmarked optimisation algorithms
 
 **Status:** in development. Four planning methods run from the browser, and routes are drawn
 on a street map of central Delhi that works offline. The methods also run on 12 public Solomon
-benchmark instances. Demand forecasting is still to come. See the [progress log](docs/progress.md).
+benchmark instances. A simple demand forecast is ready but not yet used in planning.
+See the [progress log](docs/progress.md).
 
 ## Development
 
@@ -75,6 +76,7 @@ See the [data source](backend/data/benchmarks/solomon/SOURCE.md).
 ## Documentation
 
 - [Benchmark report](backend/data/benchmarks/results/report.md)
+- [Demand forecast report](backend/data/forecasting/report.md) (invented data)
 - [Design decisions](docs/decisions.md)
 - [Progress log](docs/progress.md)
 

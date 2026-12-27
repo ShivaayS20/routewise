@@ -174,6 +174,29 @@ the reason names the limit: `capacity`, `time_window`, `shift`, `unreachable` or
 `invalid_coordinate`. If vehicles fail
 for different reasons, a time or path limit is reported ahead of capacity.
 
+## Demand forecasting
+
+- **Demand history:** there is no real one, so `backend/data/forecasting/central_delhi_history.csv` is
+  invented. It covers 24 weeks for the 60 customers of the main scenario, with a weekday pattern, slow
+  growth and random variation from a fixed seed. Its scores are not evidence about real demand.
+- **Zones and periods:** demand is added up by day in four areas: north-west, north-east, south-west
+  and south-east of the depot. A day without orders counts as zero.
+- **Methods:** moving averages of the latest days, and of the same weekday in recent weeks. Each
+  forecasts one day ahead and is given only the days before it.
+- **Testing:** days are never shuffled. The last 28 days are the test, and the 28 before them choose
+  the method. Test results do not affect the choice.
+- **Scores:** MAE, WAPE and bias. MAPE is not used because it breaks down when demand is near zero.
+- **No machine-learning model:** the history is generated from a simple rule, so a complex model
+  would mostly show that it can recover that rule.
+
+The [forecast report](../backend/data/forecasting/report.md) has the results. To rebuild the history
+and then the report, from `backend`:
+
+```powershell
+.venv\Scripts\python -m app.forecasting.demo_history
+.venv\Scripts\python -m app.forecasting.report
+```
+
 ## Solomon benchmark
 
 - Instance files are kept byte for byte, and each result records its file's SHA-256.
