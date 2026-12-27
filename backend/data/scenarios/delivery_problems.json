@@ -1,0 +1,130 @@
+{
+  "id": "delivery_problems",
+  "name": "Central Delhi: delivery problems",
+  "description": "Nine made-up orders around Connaught Place. Four cannot be served, each for a different reason.",
+  "is_demonstration_data": true,
+  "coordinate_system": "geographic",
+  "starts_at": "09:00:00",
+  "depot": {
+    "id": "depot",
+    "location": {
+      "x": 77.2197,
+      "y": 28.6328
+    }
+  },
+  "vehicles": [
+    {
+      "id": "V1",
+      "capacity": 40,
+      "shift_start": 0,
+      "shift_end": 240
+    },
+    {
+      "id": "V2",
+      "capacity": 40,
+      "shift_start": 0,
+      "shift_end": 240
+    }
+  ],
+  "orders": [
+    {
+      "id": "D1",
+      "location": {
+        "x": 77.206,
+        "y": 28.6335
+      },
+      "demand": 13,
+      "window_start": 0,
+      "window_end": 240,
+      "service_duration": 5
+    },
+    {
+      "id": "D2",
+      "location": {
+        "x": 77.213,
+        "y": 28.641
+      },
+      "demand": 13,
+      "window_start": 30,
+      "window_end": 120,
+      "service_duration": 5
+    },
+    {
+      "id": "D3",
+      "location": {
+        "x": 77.231,
+        "y": 28.629
+      },
+      "demand": 14,
+      "window_start": 0,
+      "window_end": 90,
+      "service_duration": 5
+    },
+    {
+      "id": "D4",
+      "location": {
+        "x": 77.219,
+        "y": 28.625
+      },
+      "demand": 13,
+      "window_start": 60,
+      "window_end": 180,
+      "service_duration": 5
+    },
+    {
+      "id": "D5",
+      "location": {
+        "x": 77.227,
+        "y": 28.63
+      },
+      "demand": 13,
+      "window_start": 0,
+      "window_end": 240,
+      "service_duration": 5
+    },
+    {
+      "id": "D6",
+      "location": {
+        "x": 77.2341,
+        "y": 28.6258
+      },
+      "demand": 60,
+      "window_start": 0,
+      "window_end": 240,
+      "service_duration": 10
+    },
+    {
+      "id": "D7",
+      "location": {
+        "x": 77.24,
+        "y": 28.648
+      },
+      "demand": 10,
+      "window_start": 0,
+      "window_end": 2,
+      "service_duration": 5
+    },
+    {
+      "id": "D8",
+      "location": {
+        "x": 77.326,
+        "y": 28.57
+      },
+      "demand": 10,
+      "window_start": 0,
+      "window_end": 240,
+      "service_duration": 5
+    },
+    {
+      "id": "D9",
+      "location": {
+        "x": 77.208,
+        "y": 28.621
+      },
+      "demand": 30,
+      "window_start": 0,
+      "window_end": 240,
+      "service_duration": 10
+    }
+  ]
+}

@@ -246,3 +246,25 @@ distances changed slightly; its vehicle counts and the overall comparison did no
 **Known defects:** none.
 
 **Next (Day 11):** real roads around Connaught Place from OpenStreetMap.
+
+## Day 11: real roads in central Delhi
+
+**Done**
+
+- Bundled OpenStreetMap road map around Connaught Place, with its area, date, licence and credit.
+- Each place is matched to its nearest junction. An order too far from any road is reported.
+- Scenarios with real coordinates always use road distances and estimated driving times.
+- A small Delhi scenario of made-up orders, where four fail for four different reasons.
+
+**Evidence:** 275 backend and 18 frontend tests pass; formatting, lint and type checks are clean. For
+40 random starting junctions, driving times to every junction equal those from NetworkX, a separate
+library. The scenario was also run in the browser.
+
+**Result:** the baseline plan drives 10.86 km by road. Straight lines between the same stops add up to
+6.85 km. Preparing the nine-order scenario's travel costs takes about 0.1 s.
+
+**Authored lines:** backend 2707, frontend 689, tests 2446 (backend 2165, frontend 281).
+
+**Known defects:** none. Driving speeds are assumptions, and turn restrictions are ignored.
+
+**Next (Day 12):** the main Delhi scenario, with routes drawn on a map that works offline.

@@ -29,6 +29,9 @@ class BlockedCosts:
             return None
         return self._open_costs.between(origin_id, destination_id)
 
+    def is_located(self, place_id: str) -> bool:
+        return self._open_costs.is_located(place_id)
+
 
 def with_order(scenario: Scenario, order_id: str, **changes: Any) -> Scenario:
     return replace(

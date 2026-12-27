@@ -114,7 +114,34 @@ objective before and after, moves attempted and accepted, and runtime.
 - Costs are prepared when the API starts, so solver runtimes never include them.
 - A place outside the network is an error. A missing path makes an order `unreachable`.
 
-The road graph is tested but no bundled scenario uses it yet. The Central Delhi scenario will.
+- Scenarios with real coordinates always use the bundled road map. Only planar scenarios use
+  straight lines.
+
+### Central Delhi road map
+
+- `backend/data/road_maps/central_delhi.json` covers 77.194–77.244° E and 28.610–28.654° N, about
+  5 km around Connaught Place: 2,776 junctions and 6,587 one-way roads.
+- **Source:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the Open
+  Database License. Downloaded on 27 December 2026 with OSMnx through the Overpass service. The file
+  records the exact times. The application never downloads map data itself.
+- **Included:** streets open to cars, in the largest area where every junction can reach every
+  other. Streets marked as closed to the public, bus roads and service roads are left out.
+- **Speeds are assumptions**, because only about 2% of the streets have a speed limit in the data.
+  They are averages in km/h that allow for junctions: primary 35, secondary 30, tertiary 25,
+  residential and unclassified 20, living streets 10. A lower signposted limit is used instead.
+  There is no traffic data, and turn restrictions are ignored.
+- **Matching locations:** each place moves to its nearest junction, up to 200 m away. That short
+  distance is not added to the route. An order further away is reported as unserved with
+  `invalid_coordinate`. A depot further away stops the API from starting.
+
+To download the map again, from `backend`:
+
+```powershell
+.venv\Scripts\python -m pip install -e ".[maps]"
+.venv\Scripts\python -m app.routing.osm_import
+```
+
+This replaces the file with today's data, so distances may change.
 
 ## Input errors and unserved orders
 
@@ -124,7 +151,8 @@ and reported as unserved, because that is a planning result.
 
 An unserved order's reason comes from trying it alone on each vehicle. If some vehicle could serve
 it alone, the reason is `no_feasible_insertion`: the finished routes had no room for it. Otherwise
-the reason names the limit: `capacity`, `time_window`, `shift` or `unreachable`. If vehicles fail
+the reason names the limit: `capacity`, `time_window`, `shift`, `unreachable` or
+`invalid_coordinate`. If vehicles fail
 for different reasons, a time or path limit is reported ahead of capacity.
 
 ## Solomon benchmark

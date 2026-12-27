@@ -15,6 +15,9 @@ class TravelCosts(Protocol):
     def between(self, origin_id: str, destination_id: str) -> Travel | None:
         """Return directed travel between depot or order IDs, or None if no path exists."""
 
+    def is_located(self, place_id: str) -> bool:
+        """Say whether travel can be measured from this depot or order at all."""
+
 
 class PlanarCosts:
     """Straight-line travel at one distance unit per time unit, as Solomon instances define it."""
@@ -34,3 +37,6 @@ class PlanarCosts:
 
     def between(self, origin_id: str, destination_id: str) -> Travel:
         return self._travel[origin_id, destination_id]
+
+    def is_located(self, place_id: str) -> bool:
+        return (place_id, place_id) in self._travel

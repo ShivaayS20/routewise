@@ -129,6 +129,27 @@ it("loads the first scenario and shows a real plan", async () => {
   });
 });
 
+it("credits the map data and shows kilometres only for scenarios on real roads", async () => {
+  replies["/api/scenarios/other"] = json({
+    ...scenario,
+    id: "other",
+    name: "Other",
+    coordinate_system: "geographic",
+  });
+  render(<App />);
+  expect(await screen.findByRole("heading", { name: "Two orders" })).toBeInTheDocument();
+  expect(screen.queryByText(/OpenStreetMap/)).not.toBeInTheDocument();
+
+  await userEvent.selectOptions(screen.getByLabelText("Scenario"), "other");
+  expect(await screen.findByRole("link", { name: "© OpenStreetMap contributors" })).toHaveAttribute(
+    "href",
+    "https://www.openstreetmap.org/copyright",
+  );
+  expect(screen.getByText(/not live traffic/)).toBeInTheDocument();
+  await runPlanning();
+  expect(await screen.findByLabelText("Plan summary")).toHaveTextContent("Total distance12 km");
+});
+
 it("plans with the chosen method and goal, and labels the result with the method used", async () => {
   replies["/api/plans"] = json({ ...run, plan: { ...run.plan, algorithm: "clarke_wright" } });
   render(<App />);

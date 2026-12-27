@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.domain.models import ObjectiveMode, Scenario
 from app.planner import Algorithm, InvalidPlanError, PlanRun, run_planner
-from app.routing.costs import PlanarCosts
+from app.routing.road_map import ROAD_MAP_PATH, load_road_map, prepare_costs
 from app.scenarios import SCENARIO_DIR, load_scenarios
 
 logger = logging.getLogger(__name__)
@@ -34,10 +34,11 @@ class PlanRequest(BaseModel):
     objective_mode: ObjectiveMode = ObjectiveMode.OPERATIONAL_DISTANCE
 
 
-def create_app(scenario_dir: Path = SCENARIO_DIR) -> FastAPI:
+def create_app(scenario_dir: Path = SCENARIO_DIR, road_map_path: Path = ROAD_MAP_PATH) -> FastAPI:
     """Load every bundled scenario and its travel costs up front, so bad data stops startup."""
     scenarios = load_scenarios(scenario_dir)
-    costs = {scenario.id: PlanarCosts(scenario) for scenario in scenarios.values()}
+    road_map = load_road_map(road_map_path)
+    costs = {scenario.id: prepare_costs(scenario, road_map) for scenario in scenarios.values()}
     app = FastAPI(title="RouteWise", version="0.1.0")
 
     def find_scenario(scenario_id: str) -> Scenario:

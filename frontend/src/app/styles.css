@@ -96,6 +96,10 @@ dt {
   margin: 0.35rem 0 0;
 }
 
+.road-note {
+  margin-bottom: 1.25rem;
+}
+
 .choices {
   display: flex;
   flex-wrap: wrap;

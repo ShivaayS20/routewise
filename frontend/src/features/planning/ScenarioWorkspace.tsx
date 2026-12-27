@@ -59,6 +59,7 @@ function Planner({ scenario }: { scenario: Scenario }) {
             { name: "Fleet capacity", value: formatNumber(total(scenario.vehicles, "capacity")) },
           ]}
         />
+        {scenario.coordinate_system === "geographic" && <RoadDataNote />}
         <div className="choices">
           <Choice label="Method" options={METHODS} value={algorithm} onChange={setAlgorithm} />
           <Choice label="Goal" options={GOALS} value={goal} onChange={setGoal} />
@@ -77,6 +78,16 @@ function Planner({ scenario }: { scenario: Scenario }) {
       )}
       {state.status === "ready" && <PlanResult scenario={scenario} run={state.data} />}
     </>
+  );
+}
+
+function RoadDataNote() {
+  return (
+    <p className="hint road-note">
+      Distances follow real roads from map data{" "}
+      <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Travel
+      times are estimates from typical road speeds, not live traffic.
+    </p>
   );
 }
 

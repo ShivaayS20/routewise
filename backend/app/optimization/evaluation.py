@@ -122,6 +122,8 @@ def assemble_plan(
 
 def _unserved_reason(scenario: Scenario, order: Order, costs: TravelCosts) -> UnservedReason:
     """Name what stops the order even on an otherwise empty vehicle, if anything does."""
+    if not costs.is_located(order.id):
+        return UnservedReason.INVALID_COORDINATE
     reason = UnservedReason.CAPACITY
     for vehicle in scenario.vehicles:
         result = build_route(scenario.depot.id, vehicle, [order], costs)

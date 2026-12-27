@@ -29,7 +29,7 @@ const REASON_LABELS: Record<UnservedReason, string> = {
   time_window: "No vehicle can arrive before the time window closes",
   shift: "No vehicle can serve it and return before its shift ends",
   unreachable: "No road path connects it to the depot",
-  invalid_coordinate: "Its location is not usable",
+  invalid_coordinate: "Its location is not near any road on the map",
   no_feasible_insertion: "No room was left in the planned routes",
 };
 

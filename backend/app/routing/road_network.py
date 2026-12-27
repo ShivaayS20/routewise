@@ -59,7 +59,10 @@ class RoadNetwork:
 
 
 class RoadCosts:
-    """Travel between a scenario's places, computed once for only the nodes they use."""
+    """Travel between a scenario's places, computed once for only the nodes they use.
+
+    Places missing from `node_by_place` have no known location, so nothing reaches them.
+    """
 
     def __init__(self, network: RoadNetwork, node_by_place: Mapping[str, str]) -> None:
         for place, node in node_by_place.items():
@@ -70,5 +73,11 @@ class RoadCosts:
         self._travel = {node: network.fastest_travel(node, nodes) for node in nodes}
 
     def between(self, origin_id: str, destination_id: str) -> Travel | None:
-        origin = self._node_by_place[origin_id]
-        return self._travel[origin].get(self._node_by_place[destination_id])
+        origin = self._node_by_place.get(origin_id)
+        destination = self._node_by_place.get(destination_id)
+        if origin is None or destination is None:
+            return None
+        return self._travel[origin].get(destination)
+
+    def is_located(self, place_id: str) -> bool:
+        return place_id in self._node_by_place

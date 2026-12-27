@@ -3,10 +3,9 @@
 A constraint-aware delivery planning and route optimisation platform that combines demand
 planning, real road-network travel costs and benchmarked optimisation algorithms.
 
-**Status:** in development. Four planning methods run from the browser on a tiny test scenario:
-a baseline, Clarke–Wright savings, savings with 2-opt, and savings with vehicle elimination and full
-local search. They also run on 12 public Solomon benchmark instances. Real roads and the map are
-still to come. See the [progress log](docs/progress.md).
+**Status:** in development. Four planning methods run from the browser, on a tiny test scenario and
+on real roads in central Delhi. They also run on 12 public Solomon benchmark instances. The map view
+and demand forecasting are still to come. See the [progress log](docs/progress.md).
 
 ## Development
 
@@ -78,3 +77,8 @@ See the [data source](backend/data/benchmarks/solomon/SOURCE.md).
 - [Benchmark report](backend/data/benchmarks/results/report.md)
 - [Design decisions](docs/decisions.md)
 - [Progress log](docs/progress.md)
+
+## Map data
+
+Road data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the
+Open Database License. Delivery orders are made-up demonstration data.
