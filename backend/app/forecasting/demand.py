@@ -9,9 +9,8 @@ from pathlib import Path
 
 from app.domain.models import Location, Scenario
 
-HISTORY_PATH = (
-    Path(__file__).resolve().parents[2] / "data" / "forecasting" / "central_delhi_history.csv"
-)
+HISTORY_DIR = Path(__file__).resolve().parents[2] / "data" / "forecasting"
+HISTORY_PATH = HISTORY_DIR / "central_delhi_history.csv"
 
 
 class Zone(StrEnum):

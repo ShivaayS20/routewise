@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/demand-comparisons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compare Demand */
+        post: operations["compare_demand_api_demand_comparisons_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -103,27 +120,46 @@ export interface components {
          * @enum {string}
          */
         CoordinateSystem: "planar" | "geographic";
+        /**
+         * DemandComparison
+         * @description The same method and goal, run on the planned orders and on forecast demand.
+         *
+         *     `overloaded_vehicles` could not carry their planned-order routes if the forecast were right.
+         */
+        DemandComparison: {
+            planned: components["schemas"]["PlanResult"];
+            forecast: components["schemas"]["PlanResult"];
+            /** Overloaded Vehicles */
+            overloaded_vehicles: string[];
+        };
+        /**
+         * DemandForecast
+         * @description Forecast demand for the day after the history ends.
+         *
+         *     `test_wape` is the method's error on past test days. `order_demand` is in whole units.
+         */
+        DemandForecast: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Method */
+            method: string;
+            /** Test Wape */
+            test_wape: number;
+            /** Zones */
+            zones: components["schemas"]["ZoneDemand"][];
+            /** Order Demand */
+            order_demand: {
+                [key: string]: number;
+            };
+        };
         /** Depot */
         Depot: {
             /** Id */
             id: string;
             location: components["schemas"]["Location"];
-        };
-        /**
-         * DrawnPlanRun
-         * @description `route_paths` is null for scenarios that are not on real roads.
-         */
-        DrawnPlanRun: {
-            plan: components["schemas"]["Plan"];
-            objective: components["schemas"]["Objective"];
-            /** Steps */
-            steps: components["schemas"]["SolverStep"][];
-            /** Seed */
-            seed: number | null;
-            /** Runtime Seconds */
-            runtime_seconds: number;
-            /** Route Paths */
-            route_paths: components["schemas"]["RoutePath"][] | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -134,6 +170,18 @@ export interface components {
         Health: {
             /** Status */
             status: string;
+        };
+        /**
+         * LoadSummary
+         * @description `utilisation` is the share of the used vehicles' capacity that is filled at the depot.
+         */
+        LoadSummary: {
+            /** Served Demand */
+            served_demand: number;
+            /** Unserved Demand */
+            unserved_demand: number;
+            /** Utilisation */
+            utilisation: number;
         };
         /**
          * Location
@@ -210,6 +258,23 @@ export interface components {
             objective_mode: components["schemas"]["ObjectiveMode"];
         };
         /**
+         * PlanResult
+         * @description `route_paths` is null for scenarios that are not on real roads.
+         */
+        PlanResult: {
+            plan: components["schemas"]["Plan"];
+            objective: components["schemas"]["Objective"];
+            /** Steps */
+            steps: components["schemas"]["SolverStep"][];
+            /** Seed */
+            seed: number | null;
+            /** Runtime Seconds */
+            runtime_seconds: number;
+            load: components["schemas"]["LoadSummary"];
+            /** Route Paths */
+            route_paths: components["schemas"]["RoutePath"][] | null;
+        };
+        /**
          * PlanStatus
          * @enum {string}
          */
@@ -246,8 +311,11 @@ export interface components {
                 number
             ][][];
         };
-        /** Scenario */
-        Scenario: {
+        /**
+         * ScenarioDetail
+         * @description `forecast` is null for scenarios without a demand history.
+         */
+        ScenarioDetail: {
             /** Id */
             id: string;
             /** Name */
@@ -264,6 +332,7 @@ export interface components {
             vehicles: components["schemas"]["Vehicle"][];
             /** Orders */
             orders: components["schemas"]["Order"][];
+            forecast: components["schemas"]["DemandForecast"] | null;
         };
         /** ScenarioSummary */
         ScenarioSummary: {
@@ -372,6 +441,20 @@ export interface components {
             /** Shift End */
             shift_end: number;
         };
+        /**
+         * Zone
+         * @description The four areas around the depot.
+         * @enum {string}
+         */
+        Zone: "north_west" | "north_east" | "south_west" | "south_east";
+        /** ZoneDemand */
+        ZoneDemand: {
+            zone: components["schemas"]["Zone"];
+            /** Planned */
+            planned: number;
+            /** Forecast */
+            forecast: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -438,7 +521,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Scenario"];
+                    "application/json": components["schemas"]["ScenarioDetail"];
                 };
             };
             /** @description Validation Error */
@@ -491,7 +574,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DrawnPlanRun"];
+                    "application/json": components["schemas"]["PlanResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_demand_api_demand_comparisons_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemandComparison"];
                 };
             };
             /** @description Validation Error */

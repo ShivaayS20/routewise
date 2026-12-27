@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import { Choice } from "../../components/Choice";
 import { Metrics } from "../../components/Metrics";
 import { RequestStatus } from "../../components/RequestStatus";
-import { createPlan, getScenario } from "../../lib/api";
+import { compareDemand, createPlan, getScenario } from "../../lib/api";
 import { formatNumber } from "../../lib/format";
 import { useRequest } from "../../lib/useRequest";
-import type { Algorithm, ObjectiveMode, Scenario } from "../../types";
-import { GOALS, METHODS } from "./options";
+import type { Algorithm, DemandComparison, ObjectiveMode, PlanRun, Scenario } from "../../types";
+import { DemandEffect } from "./DemandEffect";
+import { type DemandSource, demandOptions, GOALS, METHODS } from "./options";
 import { PlanResult } from "./PlanResult";
 import { RouteMap } from "./RouteMap";
 
@@ -26,20 +27,31 @@ export function ScenarioWorkspace({ scenarioId }: { scenarioId: string }) {
   return <Planner scenario={state.data} />;
 }
 
+/** `run` is the plan on screen. `comparison` is set when it was made for forecast demand. */
+interface Result {
+  run: PlanRun;
+  comparison: DemandComparison | null;
+}
+
 function Planner({ scenario }: { scenario: Scenario }) {
   const [algorithm, setAlgorithm] = useState<Algorithm>("nearest_feasible");
   const [goal, setGoal] = useState<ObjectiveMode>("operational_distance");
+  const [demand, setDemand] = useState<DemandSource>("planned");
+  const { forecast } = scenario;
+  const totalDemand =
+    forecast && demand === "forecast"
+      ? total(forecast.zones, "forecast")
+      : total(scenario.orders, "demand");
   const runPlanner = useCallback(
-    (signal: AbortSignal) =>
-      createPlan(
-        {
-          scenario_id: scenario.id,
-          algorithm,
-          objective_mode: goal,
-        },
-        signal,
-      ),
-    [scenario.id, algorithm, goal],
+    async (signal: AbortSignal): Promise<Result> => {
+      const request = { scenario_id: scenario.id, algorithm, objective_mode: goal };
+      if (demand === "planned") {
+        return { run: await createPlan(request, signal), comparison: null };
+      }
+      const comparison = await compareDemand(request, signal);
+      return { run: comparison.forecast, comparison };
+    },
+    [scenario.id, algorithm, goal, demand],
   );
   const { state, start } = useRequest(runPlanner);
 
@@ -56,7 +68,7 @@ function Planner({ scenario }: { scenario: Scenario }) {
           items={[
             { name: "Orders", value: String(scenario.orders.length) },
             { name: "Vehicles", value: String(scenario.vehicles.length) },
-            { name: "Total demand", value: formatNumber(total(scenario.orders, "demand")) },
+            { name: "Total demand", value: formatNumber(totalDemand) },
             { name: "Fleet capacity", value: formatNumber(total(scenario.vehicles, "capacity")) },
           ]}
         />
@@ -64,6 +76,14 @@ function Planner({ scenario }: { scenario: Scenario }) {
         <div className="choices">
           <Choice label="Method" options={METHODS} value={algorithm} onChange={setAlgorithm} />
           <Choice label="Goal" options={GOALS} value={goal} onChange={setGoal} />
+          {forecast && (
+            <Choice
+              label="Demand"
+              options={demandOptions(forecast)}
+              value={demand}
+              onChange={setDemand}
+            />
+          )}
         </div>
         <button
           type="button"
@@ -78,9 +98,20 @@ function Planner({ scenario }: { scenario: Scenario }) {
         <RequestStatus state={state} loadingText="Planning routes…" onRetry={start} />
       )}
       {scenario.coordinate_system === "geographic" && (
-        <RouteMap scenario={scenario} run={state.status === "ready" ? state.data : null} />
+        <RouteMap scenario={scenario} run={state.status === "ready" ? state.data.run : null} />
       )}
-      {state.status === "ready" && <PlanResult scenario={scenario} run={state.data} />}
+      {state.status === "ready" && (
+        <>
+          {forecast && state.data.comparison && (
+            <DemandEffect
+              scenario={scenario}
+              forecast={forecast}
+              comparison={state.data.comparison}
+            />
+          )}
+          <PlanResult scenario={scenario} run={state.data.run} />
+        </>
+      )}
     </>
   );
 }

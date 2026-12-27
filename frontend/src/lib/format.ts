@@ -15,6 +15,15 @@ export function formatNumber(value: number): string {
   return value.toLocaleString("en", { maximumFractionDigits: 1 });
 }
 
+export function formatPercent(share: number): string {
+  return share.toLocaleString("en", { style: "percent", maximumFractionDigits: 1 });
+}
+
+/** Shows an ISO date such as 2026-12-14 as 14 December 2026, whatever the local time zone. */
+export function formatDate(day: string): string {
+  return new Date(day).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });
+}
+
 export function formatDistance(
   distance: number,
   coordinateSystem: Scenario["coordinate_system"],

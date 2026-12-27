@@ -1,4 +1,11 @@
-import type { PlanRequest, PlanRun, RoadMap, Scenario, ScenarioSummary } from "../types";
+import type {
+  DemandComparison,
+  PlanRequest,
+  PlanRun,
+  RoadMap,
+  Scenario,
+  ScenarioSummary,
+} from "../types";
 
 export class ApiError extends Error {}
 
@@ -32,10 +39,16 @@ export const getScenario = (id: string, signal: AbortSignal) =>
 
 export const getRoadMap = (signal: AbortSignal) => request<RoadMap>("/road-map", { signal });
 
-export const createPlan = (plan: PlanRequest, signal: AbortSignal) =>
-  request<PlanRun>("/plans", {
+const post = <T>(path: string, body: PlanRequest, signal: AbortSignal) =>
+  request<T>(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(plan),
+    body: JSON.stringify(body),
     signal,
   });
+
+export const createPlan = (plan: PlanRequest, signal: AbortSignal) =>
+  post<PlanRun>("/plans", plan, signal);
+
+export const compareDemand = (plan: PlanRequest, signal: AbortSignal) =>
+  post<DemandComparison>("/demand-comparisons", plan, signal);

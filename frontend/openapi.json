@@ -66,7 +66,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Scenario"
+                  "$ref": "#/components/schemas/ScenarioDetail"
                 }
               }
             }
@@ -122,7 +122,45 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DrawnPlanRun"
+                  "$ref": "#/components/schemas/PlanResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demand-comparisons": {
+      "post": {
+        "summary": "Compare Demand",
+        "operationId": "compare_demand_api_demand_comparisons_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemandComparison"
                 }
               }
             }
@@ -161,6 +199,72 @@
         ],
         "title": "CoordinateSystem"
       },
+      "DemandComparison": {
+        "properties": {
+          "planned": {
+            "$ref": "#/components/schemas/PlanResult"
+          },
+          "forecast": {
+            "$ref": "#/components/schemas/PlanResult"
+          },
+          "overloaded_vehicles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Overloaded Vehicles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "planned",
+          "forecast",
+          "overloaded_vehicles"
+        ],
+        "title": "DemandComparison",
+        "description": "The same method and goal, run on the planned orders and on forecast demand.\n\n`overloaded_vehicles` could not carry their planned-order routes if the forecast were right."
+      },
+      "DemandForecast": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "test_wape": {
+            "type": "number",
+            "title": "Test Wape"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/ZoneDemand"
+            },
+            "type": "array",
+            "title": "Zones"
+          },
+          "order_demand": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Order Demand"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "method",
+          "test_wape",
+          "zones",
+          "order_demand"
+        ],
+        "title": "DemandForecast",
+        "description": "Forecast demand for the day after the history ends.\n\n`test_wape` is the method's error on past test days. `order_demand` is in whole units."
+      },
       "Depot": {
         "properties": {
           "id": {
@@ -177,63 +281,6 @@
           "location"
         ],
         "title": "Depot"
-      },
-      "DrawnPlanRun": {
-        "properties": {
-          "plan": {
-            "$ref": "#/components/schemas/Plan"
-          },
-          "objective": {
-            "$ref": "#/components/schemas/Objective"
-          },
-          "steps": {
-            "items": {
-              "$ref": "#/components/schemas/SolverStep"
-            },
-            "type": "array",
-            "title": "Steps"
-          },
-          "seed": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Seed"
-          },
-          "runtime_seconds": {
-            "type": "number",
-            "title": "Runtime Seconds"
-          },
-          "route_paths": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/RoutePath"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Route Paths"
-          }
-        },
-        "type": "object",
-        "required": [
-          "plan",
-          "objective",
-          "steps",
-          "seed",
-          "runtime_seconds",
-          "route_paths"
-        ],
-        "title": "DrawnPlanRun",
-        "description": "`route_paths` is null for scenarios that are not on real roads."
       },
       "HTTPValidationError": {
         "properties": {
@@ -260,6 +307,30 @@
           "status"
         ],
         "title": "Health"
+      },
+      "LoadSummary": {
+        "properties": {
+          "served_demand": {
+            "type": "number",
+            "title": "Served Demand"
+          },
+          "unserved_demand": {
+            "type": "number",
+            "title": "Unserved Demand"
+          },
+          "utilisation": {
+            "type": "number",
+            "title": "Utilisation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "served_demand",
+          "unserved_demand",
+          "utilisation"
+        ],
+        "title": "LoadSummary",
+        "description": "`utilisation` is the share of the used vehicles' capacity that is filled at the depot."
       },
       "Location": {
         "properties": {
@@ -442,6 +513,67 @@
         ],
         "title": "PlanRequest"
       },
+      "PlanResult": {
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "objective": {
+            "$ref": "#/components/schemas/Objective"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/SolverStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "runtime_seconds": {
+            "type": "number",
+            "title": "Runtime Seconds"
+          },
+          "load": {
+            "$ref": "#/components/schemas/LoadSummary"
+          },
+          "route_paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RoutePath"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Paths"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "objective",
+          "steps",
+          "seed",
+          "runtime_seconds",
+          "load",
+          "route_paths"
+        ],
+        "title": "PlanResult",
+        "description": "`route_paths` is null for scenarios that are not on real roads."
+      },
       "PlanStatus": {
         "type": "string",
         "enum": [
@@ -525,7 +657,7 @@
         "title": "RoutePath",
         "description": "The streets a vehicle drives, as longitude and latitude.\n\nThere is one leg to each stop in order, then one back to the depot. A leg between two places at\nthe same junction is that single point."
       },
-      "Scenario": {
+      "ScenarioDetail": {
         "properties": {
           "id": {
             "type": "string",
@@ -574,6 +706,16 @@
             },
             "type": "array",
             "title": "Orders"
+          },
+          "forecast": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DemandForecast"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -586,9 +728,11 @@
           "starts_at",
           "depot",
           "vehicles",
-          "orders"
+          "orders",
+          "forecast"
         ],
-        "title": "Scenario"
+        "title": "ScenarioDetail",
+        "description": "`forecast` is null for scenarios without a demand history."
       },
       "ScenarioSummary": {
         "properties": {
@@ -886,6 +1030,39 @@
           "shift_end"
         ],
         "title": "Vehicle"
+      },
+      "Zone": {
+        "type": "string",
+        "enum": [
+          "north_west",
+          "north_east",
+          "south_west",
+          "south_east"
+        ],
+        "title": "Zone",
+        "description": "The four areas around the depot."
+      },
+      "ZoneDemand": {
+        "properties": {
+          "zone": {
+            "$ref": "#/components/schemas/Zone"
+          },
+          "planned": {
+            "type": "number",
+            "title": "Planned"
+          },
+          "forecast": {
+            "type": "number",
+            "title": "Forecast"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zone",
+          "planned",
+          "forecast"
+        ],
+        "title": "ZoneDemand"
       }
     }
   }

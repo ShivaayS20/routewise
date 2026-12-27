@@ -189,6 +189,18 @@ for different reasons, a time or path limit is reported ahead of capacity.
 - **No machine-learning model:** the history is generated from a simple rule, so a complex model
   would mostly show that it can recover that rule.
 
+**Planning with the forecast**
+
+- **Sharing rule:** each area's forecast is rounded to whole units and shared between its orders in
+  proportion to their planned demand. Shares are rounded down, and the units left over go to the
+  largest remainders. The orders therefore add up exactly to the area's forecast.
+- Only the demand changes. Locations, time windows, service times, vehicles and travel costs stay the
+  same, and the same planner and checks are used.
+- The two plans deliver different amounts, so a change in distance is not called an improvement.
+  The app also shows which routes made for the planned orders could not carry the forecast demand.
+- Operating cost is shown as distance and route time. No money figure is given, because there are no
+  real cost rates behind it.
+
 The [forecast report](../backend/data/forecasting/report.md) has the results. To rebuild the history
 and then the report, from `backend`:
 

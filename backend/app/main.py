@@ -1,5 +1,5 @@
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -8,6 +8,13 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 
 from app.domain.models import ObjectiveMode, Scenario
+from app.domain.objective import LoadSummary, measure_load
+from app.forecasting.planning import (
+    DemandForecast,
+    load_forecasts,
+    overloaded_vehicles,
+    with_forecast,
+)
 from app.planner import Algorithm, InvalidPlanError, PlanRun, run_planner
 from app.routing.geometry import (
     RoutePath,
@@ -45,10 +52,30 @@ class PlanRequest(BaseModel):
 
 
 @dataclass(frozen=True, slots=True)
-class DrawnPlanRun(PlanRun):
+class ScenarioDetail(Scenario):
+    """`forecast` is null for scenarios without a demand history."""
+
+    forecast: DemandForecast | None
+
+
+@dataclass(frozen=True, slots=True)
+class PlanResult(PlanRun):
     """`route_paths` is null for scenarios that are not on real roads."""
 
+    load: LoadSummary
     route_paths: tuple[RoutePath, ...] | None
+
+
+@dataclass(frozen=True, slots=True)
+class DemandComparison:
+    """The same method and goal, run on the planned orders and on forecast demand.
+
+    `overloaded_vehicles` could not carry their planned-order routes if the forecast were right.
+    """
+
+    planned: PlanResult
+    forecast: PlanResult
+    overloaded_vehicles: tuple[str, ...]
 
 
 def create_app(scenario_dir: Path = SCENARIO_DIR, road_map_path: Path = ROAD_MAP_PATH) -> FastAPI:
@@ -57,6 +84,7 @@ def create_app(scenario_dir: Path = SCENARIO_DIR, road_map_path: Path = ROAD_MAP
     road_map = load_road_map(road_map_path)
     costs = {scenario.id: prepare_costs(scenario, road_map) for scenario in scenarios.values()}
     streets = street_map(road_map)
+    forecasts = load_forecasts(scenarios.values())
     app = FastAPI(title="RouteWise", version="0.1.0")
     app.add_middleware(GZipMiddleware)
 
@@ -91,25 +119,43 @@ def create_app(scenario_dir: Path = SCENARIO_DIR, road_map_path: Path = ROAD_MAP
         ]
 
     @app.get("/api/scenarios/{scenario_id}")
-    def get_scenario(scenario_id: str) -> Scenario:
-        return find_scenario(scenario_id)
+    def get_scenario(scenario_id: str) -> ScenarioDetail:
+        scenario = find_scenario(scenario_id)
+        values = {field.name: getattr(scenario, field.name) for field in fields(scenario)}
+        return ScenarioDetail(**values, forecast=forecasts.get(scenario_id))
 
     @app.get("/api/road-map")
     def get_road_map() -> StreetMap:
         return streets
 
-    @app.post("/api/plans")
-    def create_plan(request: PlanRequest) -> DrawnPlanRun:
-        scenario = find_scenario(request.scenario_id)
+    def plan(scenario: Scenario, request: PlanRequest) -> PlanResult:
         travel = costs[scenario.id]
         run = run_planner(scenario, travel, request.algorithm, request.objective_mode)
-        paths = (
-            trace_routes(scenario, run.plan, travel, road_map)
+        return PlanResult(
+            run.plan,
+            run.objective,
+            run.steps,
+            run.seed,
+            run.runtime_seconds,
+            load=measure_load(scenario, run.plan),
+            route_paths=trace_routes(scenario, run.plan, travel, road_map)
             if isinstance(travel, RoadCosts)
-            else None
+            else None,
         )
-        return DrawnPlanRun(
-            run.plan, run.objective, run.steps, run.seed, run.runtime_seconds, route_paths=paths
+
+    @app.post("/api/plans")
+    def create_plan(request: PlanRequest) -> PlanResult:
+        return plan(find_scenario(request.scenario_id), request)
+
+    @app.post("/api/demand-comparisons")
+    def compare_demand(request: PlanRequest) -> DemandComparison:
+        scenario = find_scenario(request.scenario_id)
+        if scenario.id not in forecasts:
+            raise HTTPException(409, f"{scenario.name} has no demand history to forecast from.")
+        expected = with_forecast(scenario, forecasts[scenario.id])
+        planned = plan(scenario, request)
+        return DemandComparison(
+            planned, plan(expected, request), overloaded_vehicles(expected, planned.plan)
         )
 
     return app

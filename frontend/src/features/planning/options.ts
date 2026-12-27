@@ -1,4 +1,5 @@
-import type { Algorithm, ObjectiveMode, Scenario } from "../../types";
+import { formatDate, formatPercent } from "../../lib/format";
+import type { Algorithm, DemandForecast, ObjectiveMode, Scenario } from "../../types";
 
 interface Option<T> {
   value: T;
@@ -41,6 +42,25 @@ export const GOALS: readonly Option<ObjectiveMode>[] = [
     hint: "Serving orders comes first, then a low total route time, including waiting.",
   },
 ];
+
+export type DemandSource = "planned" | "forecast";
+
+export function demandOptions(forecast: DemandForecast): readonly Option<DemandSource>[] {
+  return [
+    {
+      value: "planned",
+      label: "Planned orders",
+      hint: "Uses the amounts in the orders as they are.",
+    },
+    {
+      value: "forecast",
+      label: `Forecast for ${formatDate(forecast.day)}`,
+      hint:
+        "Uses expected amounts for the same orders, forecast from an invented demand history. " +
+        `The method's error on past test days was ${formatPercent(forecast.test_wape)}.`,
+    },
+  ];
+}
 
 export function methodLabel(algorithm: string): string {
   return METHODS.find(({ value }) => value === algorithm)?.label ?? algorithm;

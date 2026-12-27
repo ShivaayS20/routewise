@@ -164,6 +164,10 @@ table {
   font-variant-numeric: tabular-nums;
 }
 
+tbody th {
+  font-weight: 400;
+}
+
 caption {
   padding-bottom: 0.4rem;
   text-align: left;

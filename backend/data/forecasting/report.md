@@ -56,3 +56,31 @@ controlled data. They say nothing about how well it would forecast real demand.
 | South-west | 152.2 |
 | South-east | 154.5 |
 | **Total** | **603.5** |
+
+## Effect on planning
+
+Each zone's forecast is shared between its orders in proportion to their planned demand,
+in whole units. The main scenario is then planned for the shortest distance with both.
+
+| Method | Demand | Orders served | Unserved demand | Vehicles | Space used | Distance (km) | Route time (min) |
+|---|---|---|---|---|---|---|---|
+| `nearest_feasible` | Planned | 60 | 0 | 8 | 90.2% | 108.88 | 1264 |
+| `nearest_feasible` | Forecast | 59 | 9 | 8 | 92.8% | 112.58 | 1396 |
+| `clarke_wright` | Planned | 60 | 0 | 8 | 90.2% | 80.48 | 1165 |
+| `clarke_wright` | Forecast | 60 | 0 | 8 | 94.2% | 87.36 | 1195 |
+| `clarke_wright_two_opt` | Planned | 60 | 0 | 8 | 90.2% | 78.50 | 1151 |
+| `clarke_wright_two_opt` | Forecast | 60 | 0 | 8 | 94.2% | 84.39 | 1195 |
+| `clarke_wright_local_search` | Planned | 60 | 0 | 8 | 90.2% | 76.16 | 1166 |
+| `clarke_wright_local_search` | Forecast | 60 | 0 | 8 | 94.2% | 82.50 | 1151 |
+
+The demand differs, so a longer or shorter distance does not make either plan better.
+
+If demand turned out exactly as forecast, some routes made for the planned orders would
+be too full:
+
+| Method | Overloaded vehicles |
+|---|---|
+| `nearest_feasible` | 4 of 8 |
+| `clarke_wright` | 2 of 8 |
+| `clarke_wright_two_opt` | 2 of 8 |
+| `clarke_wright_local_search` | 2 of 8 |

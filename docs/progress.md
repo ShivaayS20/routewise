@@ -322,3 +322,26 @@ is 9.6%, against 21.0% for the best average of the latest days. This says nothin
 **Known defects:** none. The forecast does not affect planning yet.
 
 **Next (Day 14):** plan with the forecast demand and compare it with the planned orders.
+
+## Day 14: planning with the forecast
+
+**Done**
+
+- Each area's forecast is shared between its orders, and the same planner then uses those amounts.
+- A choice in the app between planned orders and forecast demand.
+- Both plans side by side: orders, demand, vehicles, space used, distance and route time.
+- A warning that names the routes that could not carry the forecast demand.
+
+**Evidence:** 335 backend and 22 frontend tests pass; formatting, lint and type checks are clean.
+Order amounts add up to every area's forecast, and nothing but demand changes. The feature was also
+used in the browser. A map test that sometimes checked too early now waits for the map.
+
+**Result:** the forecast is 603 units against 577 planned. If it were right, two of the eight routes
+that full improvement makes for the planned orders would be too full. Planning for the forecast
+serves everyone, over 82.50 km instead of 76.16 km. The baseline leaves one order unserved.
+
+**Authored lines:** backend 3573, frontend 1156, tests 3097 (backend 2662, frontend 435).
+
+**Known defects:** none. The demand history is invented, so none of this is evidence about real demand.
+
+**Next (Day 15):** an adaptive large neighbourhood search to shorten routes further.

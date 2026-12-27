@@ -21,6 +21,8 @@ from app.forecasting.demand import (
 from app.forecasting.demo_history import build_history, write_history
 from app.forecasting.moving_average import (
     CANDIDATES,
+    TEST_DAYS,
+    VALIDATION_DAYS,
     MovingAverage,
     choose_method,
     forecast_days,
@@ -32,8 +34,6 @@ from app.forecasting.moving_average import (
 )
 from app.forecasting.report import (
     REPORT_PATH,
-    TEST_DAYS,
-    VALIDATION_DAYS,
     load_demand_history,
     render_report,
 )

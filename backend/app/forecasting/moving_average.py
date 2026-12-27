@@ -42,6 +42,9 @@ CANDIDATES = (
     MovingAverage(8, step=7),
 )
 
+VALIDATION_DAYS = 28
+TEST_DAYS = 28
+
 
 @dataclass(frozen=True, slots=True)
 class Split:

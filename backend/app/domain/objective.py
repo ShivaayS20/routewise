@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from app.domain.models import ObjectiveMode, Plan, Route
+from app.domain.models import ObjectiveMode, Plan, Route, Scenario
 
 
 @dataclass(frozen=True, slots=True)
@@ -27,6 +27,27 @@ def measure(plan: Plan) -> Objective:
         vehicles_used=len(plan.routes),
         distance=sum(route.distance for route in plan.routes),
         duration=sum(route_duration(route) for route in plan.routes),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class LoadSummary:
+    """`utilisation` is the share of the used vehicles' capacity that is filled at the depot."""
+
+    served_demand: float
+    unserved_demand: float
+    utilisation: float
+
+
+def measure_load(scenario: Scenario, plan: Plan) -> LoadSummary:
+    demand = {order.id: order.demand for order in scenario.orders}
+    capacity = {vehicle.id: vehicle.capacity for vehicle in scenario.vehicles}
+    served = sum(demand[stop.order_id] for route in plan.routes for stop in route.stops)
+    available = sum(capacity[route.vehicle_id] for route in plan.routes)
+    return LoadSummary(
+        served_demand=served,
+        unserved_demand=sum(demand[order.order_id] for order in plan.unserved),
+        utilisation=served / available if available else 0,
     )
 
 

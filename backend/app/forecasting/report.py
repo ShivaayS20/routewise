@@ -3,6 +3,8 @@
 Usage, from `backend`: python -m app.forecasting.report
 """
 
+from app.domain.models import ObjectiveMode
+from app.domain.objective import measure_load
 from app.forecasting.demand import (
     HISTORY_PATH,
     DemandHistory,
@@ -13,6 +15,8 @@ from app.forecasting.demand import (
 )
 from app.forecasting.moving_average import (
     CANDIDATES,
+    TEST_DAYS,
+    VALIDATION_DAYS,
     MovingAverage,
     Score,
     choose_method,
@@ -21,11 +25,12 @@ from app.forecasting.moving_average import (
     score_zones,
     split_days,
 )
+from app.forecasting.planning import load_forecasts, overloaded_vehicles, with_forecast
+from app.planner import Algorithm, run_planner
+from app.routing.road_map import load_road_map, prepare_costs
 from app.scenarios import SCENARIO_DIR, load_scenario
 
 REPORT_PATH = HISTORY_PATH.with_name("report.md")
-VALIDATION_DAYS = 28
-TEST_DAYS = 28
 
 
 def load_demand_history() -> DemandHistory:
@@ -93,8 +98,51 @@ def render_report(history: DemandHistory) -> str:
         *(f"| {zone_label(zone)} | {demand:.1f} |" for zone, demand in next_day.items()),
         f"| **Total** | **{sum(next_day.values()):.1f}** |",
         "",
+        *_planning_effect(),
     ]
     return "\n".join(lines)
+
+
+def _planning_effect() -> list[str]:
+    scenario = load_scenario(SCENARIO_DIR / "central_delhi.json")
+    forecast = load_forecasts([scenario])[scenario.id]
+    expected = with_forecast(scenario, forecast)
+    costs = prepare_costs(scenario, load_road_map())
+    rows = []
+    overloads = []
+    for algorithm in Algorithm:
+        for label, demand in (("Planned", scenario), ("Forecast", expected)):
+            run = run_planner(demand, costs, algorithm, ObjectiveMode.OPERATIONAL_DISTANCE)
+            result, load = run.objective, measure_load(demand, run.plan)
+            rows.append(
+                f"| `{algorithm}` | {label} | {result.served_orders} | {load.unserved_demand:g} | "
+                f"{result.vehicles_used} | {load.utilisation:.1%} | {result.distance:.2f} | "
+                f"{result.duration:.0f} |"
+            )
+            if demand is scenario:
+                overloaded = overloaded_vehicles(expected, run.plan)
+                overloads.append(f"| `{algorithm}` | {len(overloaded)} of {len(run.plan.routes)} |")
+    return [
+        "## Effect on planning",
+        "",
+        "Each zone's forecast is shared between its orders in proportion to their planned demand,",
+        "in whole units. The main scenario is then planned for the shortest distance with both.",
+        "",
+        "| Method | Demand | Orders served | Unserved demand | Vehicles | Space used | "
+        "Distance (km) | Route time (min) |",
+        "|---|---|---|---|---|---|---|---|",
+        *rows,
+        "",
+        "The demand differs, so a longer or shorter distance does not make either plan better.",
+        "",
+        "If demand turned out exactly as forecast, some routes made for the planned orders would",
+        "be too full:",
+        "",
+        "| Method | Overloaded vehicles |",
+        "|---|---|",
+        *overloads,
+        "",
+    ]
 
 
 def zone_label(zone: Zone) -> str:

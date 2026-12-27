@@ -1,7 +1,14 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { PlanRun, RoadMap, Scenario, ScenarioSummary } from "../types";
+import type {
+  DemandComparison,
+  DemandForecast,
+  PlanRun,
+  RoadMap,
+  Scenario,
+  ScenarioSummary,
+} from "../types";
 import { App } from "./App";
 
 const scenario: Scenario = {
@@ -31,6 +38,7 @@ const scenario: Scenario = {
       service_duration: 2,
     },
   ],
+  forecast: null,
 };
 
 const summary = (id: string, name: string): ScenarioSummary => ({
@@ -65,6 +73,7 @@ const run: PlanRun = {
   steps: [],
   seed: null,
   runtime_seconds: 0.002,
+  load: { served_demand: 4, unserved_demand: 9, utilisation: 0.5 },
   route_paths: null,
 };
 
@@ -196,14 +205,19 @@ it("draws orders, then the planned route, using only the local service", async (
   render(<App />);
 
   const map = await screen.findByLabelText("Street map with routes");
-  expect(map.querySelectorAll(".map-street")).toHaveLength(2);
+  // The map is drawn just after its container appears.
+  await waitFor(() => {
+    expect(map.querySelectorAll(".map-street")).toHaveLength(2);
+  });
   expect(map.querySelectorAll(".map-order")).toHaveLength(2);
   expect(texts(map, ".map-depot")).toEqual(["D"]);
   expect(map.querySelectorAll(".map-route")).toHaveLength(0);
 
   await runPlanning();
   await screen.findByLabelText("Plan summary");
-  expect(map.querySelectorAll(".map-route")).toHaveLength(1);
+  await waitFor(() => {
+    expect(map.querySelectorAll(".map-route")).toHaveLength(1);
+  });
   expect(texts(map, ".map-stop")).toEqual(["1"]);
   expect(texts(map, ".map-unserved")).toEqual(["!"]);
   expect(map.querySelectorAll(".map-order")).toHaveLength(0);
@@ -227,7 +241,9 @@ it("still plans when the map cannot be loaded", async () => {
   replies["/api/road-map"] = json(roadMap);
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   const map = await screen.findByLabelText("Street map with routes");
-  expect(texts(map, ".map-stop")).toEqual(["1"]);
+  await waitFor(() => {
+    expect(texts(map, ".map-stop")).toEqual(["1"]);
+  });
 });
 
 it("credits the map data and shows kilometres only for scenarios on real roads", async () => {
@@ -247,6 +263,53 @@ it("credits the map data and shows kilometres only for scenarios on real roads",
   expect(screen.getByText(/not live traffic/)).toBeInTheDocument();
   await runPlanning();
   expect(await screen.findByLabelText("Plan summary")).toHaveTextContent("Total distance12 km");
+});
+
+it("plans with forecast demand beside the planned orders", async () => {
+  const forecast: DemandForecast = {
+    day: "2026-12-14",
+    method: "Same weekday, last 8 weeks",
+    test_wape: 0.096,
+    zones: [{ zone: "north_east", planned: 13, forecast: 17 }],
+    order_demand: { A: 6, B: 11 },
+  };
+  const comparison: DemandComparison = {
+    planned: run,
+    forecast: {
+      ...run,
+      objective: { ...run.objective, distance: 15 },
+      load: { served_demand: 6, unserved_demand: 11, utilisation: 0.75 },
+    },
+    overloaded_vehicles: ["V1"],
+  };
+  replies["/api/scenarios/two"] = json({ ...scenario, forecast });
+  replies["/api/demand-comparisons"] = json(comparison);
+  render(<App />);
+  expect(await screen.findByLabelText("Scenario summary")).toHaveTextContent("Total demand13");
+  await userEvent.selectOptions(screen.getByLabelText("Demand"), "forecast");
+  expect(screen.getByLabelText("Demand")).toHaveDisplayValue("Forecast for 14 December 2026");
+  expect(screen.getByLabelText("Demand")).toHaveAccessibleDescription(/invented.*9\.6%/);
+  expect(screen.getByLabelText("Scenario summary")).toHaveTextContent("Total demand17");
+  await runPlanning();
+
+  const table = await screen.findByRole("table", { name: "Plans made for each demand" });
+  const row = (name: RegExp) => within(table).getByRole("row", { name });
+  expect(row(/^Unserved demand/)).toHaveTextContent("Unserved demand911");
+  expect(row(/^Vehicle space/)).toHaveTextContent("Vehicle space used50%75%");
+  expect(screen.getByText(/1 of the 1 routes.*would be too full \(V1\)/)).toBeInTheDocument();
+  expect(screen.getByRole("table", { name: "Demand by area" })).toHaveTextContent("North-east1317");
+  expect(screen.getByLabelText("Plan summary")).toHaveTextContent("Total distance15 units");
+
+  await userEvent.selectOptions(screen.getByLabelText("Demand"), "planned");
+  await runPlanning();
+  expect(await screen.findByLabelText("Plan summary")).toHaveTextContent("Total distance12 units");
+  expect(screen.queryByRole("heading", { name: "Effect of the forecast" })).not.toBeInTheDocument();
+});
+
+it("offers forecast demand only when there is a forecast", async () => {
+  render(<App />);
+  expect(await screen.findByLabelText("Method")).toBeInTheDocument();
+  expect(screen.queryByLabelText("Demand")).not.toBeInTheDocument();
 });
 
 it("plans with the chosen method and goal, and labels the result with the method used", async () => {
