@@ -22,6 +22,7 @@ from app.main import create_app
 from app.planner import Algorithm, run_planner
 from app.routing.costs import PlanarCosts
 from app.scenarios import SCENARIO_DIR, load_scenario
+from tests.helpers import run_plan
 
 
 @pytest.fixture(scope="module")
@@ -116,29 +117,34 @@ def test_api_compares_planned_and_forecast_demand(
     assert detail["forecast"]["order_demand"] == forecast.order_demand
     assert client.get("/api/scenarios/tiny").json()["forecast"] is None
 
-    request = {"scenario_id": customers.id, "algorithm": "clarke_wright"}
-    body = client.post("/api/demand-comparisons", json=request).json()
-    plan = client.post("/api/plans", json=request).json()
-    assert body["planned"]["plan"] == plan["plan"]
-    assert body["forecast"]["plan"] != plan["plan"]
-    assert body["forecast"]["load"]["served_demand"] == sum(forecast.order_demand.values())
+    first, second = (
+        run_plan(client, scenario_id=customers.id, algorithm="clarke_wright", demand=demand)
+        for demand in ("planned", "forecast")
+    )
+    planned, expected = first["result"], second["result"]
+    assert planned["plan"] != expected["plan"]
+    assert expected["load"]["served_demand"] == sum(forecast.order_demand.values())
     for result, demand in (
-        (body["planned"], {order.id: order.demand for order in customers.orders}),
-        (body["forecast"], forecast.order_demand),
+        (planned, {order.id: order.demand for order in customers.orders}),
+        (expected, forecast.order_demand),
     ):
         for route in result["plan"]["routes"]:
             assert route["stops"][-1]["cumulative_load"] == sum(
                 demand[stop["order_id"]] for stop in route["stops"]
             )
+    ids = {"first_id": first["id"], "second_id": second["id"]}
+    body = client.post("/api/plans/compare", json=ids).json()
+    assert body["same_deliveries"] is False
+    assert body["distance_change"] is body["duration_change"] is None
     assert body["overloaded_vehicles"] == [
         route["vehicle_id"]
-        for route in body["planned"]["plan"]["routes"]
+        for route in planned["plan"]["routes"]
         if sum(forecast.order_demand[stop["order_id"]] for stop in route["stops"]) > 80
     ]
     assert body["overloaded_vehicles"]
 
 
 def test_api_explains_a_missing_history(client: TestClient) -> None:
-    response = client.post("/api/demand-comparisons", json={"scenario_id": "tiny"})
+    response = client.post("/api/plans", json={"scenario_id": "tiny", "demand": "forecast"})
     assert response.status_code == 409
     assert "no demand history" in response.json()["detail"]

@@ -2,8 +2,8 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import type {
-  DemandComparison,
   DemandForecast,
+  PlanJob,
   PlanRun,
   RoadMap,
   Scenario,
@@ -77,6 +77,23 @@ const run: PlanRun = {
   route_paths: null,
 };
 
+const job = (result: PlanRun | null, changes: Partial<PlanJob> = {}): PlanJob => ({
+  id: "p1",
+  created_at: "2026-01-01T00:00:00Z",
+  request: {
+    scenario_id: "two",
+    algorithm: "nearest_feasible",
+    objective_mode: "operational_distance",
+    demand: "planned",
+  },
+  status: "finished",
+  progress: 1,
+  error: null,
+  result,
+  ...changes,
+});
+const running = (progress: number) => job(null, { status: "running", progress });
+
 type Reply = () => Response | Promise<Response>;
 const json =
   (body: unknown, status = 200): Reply =>
@@ -94,11 +111,18 @@ beforeEach(() => {
     "/api/scenarios": json([summary("two", "Two orders"), summary("other", "Other")]),
     "/api/scenarios/two": json(scenario),
     "/api/scenarios/other": json({ ...scenario, id: "other", name: "Other" }),
-    "/api/plans": json(run),
+    "/api/plans": json(job(run)),
+    "/api/plans/p1/cancel": json(running(0)),
   };
   fetchMock.mockClear();
   vi.stubGlobal("fetch", fetchMock);
 });
+
+/** The bodies of every request sent to this address. */
+const sent = (path: string) =>
+  fetchMock.mock.calls
+    .filter(([url]) => url === path)
+    .map(([, init]) => JSON.parse(init?.body as string) as Record<string, unknown>);
 
 const runPlanning = async () => {
   await userEvent.click(await screen.findByRole("button", { name: "Run planning" }));
@@ -136,6 +160,7 @@ it("loads the first scenario and shows a real plan", async () => {
     scenario_id: "two",
     algorithm: "nearest_feasible",
     objective_mode: "operational_distance",
+    demand: "planned",
   });
 });
 
@@ -201,7 +226,7 @@ const texts = (map: HTMLElement, selector: string) =>
 it("draws orders, then the planned route, using only the local service", async () => {
   replies["/api/scenarios/two"] = json(delhi);
   replies["/api/road-map"] = json(roadMap);
-  replies["/api/plans"] = json(drawnRun);
+  replies["/api/plans"] = json(job(drawnRun));
   render(<App />);
 
   const map = await screen.findByLabelText("Street map with routes");
@@ -232,7 +257,7 @@ it("draws orders, then the planned route, using only the local service", async (
 it("still plans when the map cannot be loaded", async () => {
   replies["/api/scenarios/two"] = json(delhi);
   replies["/api/road-map"] = json({ detail: "No map." }, 500);
-  replies["/api/plans"] = json(drawnRun);
+  replies["/api/plans"] = json(job(drawnRun));
   render(<App />);
   expect(await screen.findByRole("alert")).toHaveTextContent("No map.");
   await runPlanning();
@@ -273,17 +298,20 @@ it("plans with forecast demand beside the planned orders", async () => {
     zones: [{ zone: "north_east", planned: 13, forecast: 17 }],
     order_demand: { A: 6, B: 11 },
   };
-  const comparison: DemandComparison = {
-    planned: run,
-    forecast: {
-      ...run,
-      objective: { ...run.objective, distance: 15 },
-      load: { served_demand: 6, unserved_demand: 11, utilisation: 0.75 },
-    },
-    overloaded_vehicles: ["V1"],
+  const expected: PlanRun = {
+    ...run,
+    objective: { ...run.objective, distance: 15 },
+    load: { served_demand: 6, unserved_demand: 11, utilisation: 0.75 },
   };
   replies["/api/scenarios/two"] = json({ ...scenario, forecast });
-  replies["/api/demand-comparisons"] = json(comparison);
+  const jobs = [job(run), job(expected, { id: "p2" }), job(run)];
+  replies["/api/plans"] = () => Response.json(jobs.shift());
+  replies["/api/plans/compare"] = json({
+    same_deliveries: false,
+    distance_change: null,
+    duration_change: null,
+    overloaded_vehicles: ["V1"],
+  });
   render(<App />);
   expect(await screen.findByLabelText("Scenario summary")).toHaveTextContent("Total demand13");
   await userEvent.selectOptions(screen.getByLabelText("Demand"), "forecast");
@@ -299,6 +327,12 @@ it("plans with forecast demand beside the planned orders", async () => {
   expect(screen.getByText(/1 of the 1 routes.*would be too full \(V1\)/)).toBeInTheDocument();
   expect(screen.getByRole("table", { name: "Demand by area" })).toHaveTextContent("North-east1317");
   expect(screen.getByLabelText("Plan summary")).toHaveTextContent("Total distance15 units");
+  expect(screen.getByRole("link", { name: /CSV/ })).toHaveAttribute(
+    "href",
+    "/api/plans/p2/export?format=csv",
+  );
+  expect(sent("/api/plans").map(({ demand }) => demand)).toEqual(["planned", "forecast"]);
+  expect(sent("/api/plans/compare")).toEqual([{ first_id: "p1", second_id: "p2" }]);
 
   await userEvent.selectOptions(screen.getByLabelText("Demand"), "planned");
   await runPlanning();
@@ -313,7 +347,7 @@ it("offers forecast demand only when there is a forecast", async () => {
 });
 
 it("plans with the chosen method and goal, and labels the result with the method used", async () => {
-  replies["/api/plans"] = json({ ...run, plan: { ...run.plan, algorithm: "clarke_wright" } });
+  replies["/api/plans"] = json(job({ ...run, plan: { ...run.plan, algorithm: "clarke_wright" } }));
   render(<App />);
   await userEvent.selectOptions(await screen.findByLabelText("Method"), "clarke_wright");
   await userEvent.selectOptions(screen.getByLabelText("Goal"), "operational_duration");
@@ -341,18 +375,65 @@ it("disables the button while planning", async () => {
   expect(screen.getByRole("button", { name: "Run planning" })).toBeDisabled();
   expect(screen.getByRole("status")).toHaveTextContent("Planning routes");
 
-  finish(Response.json(run));
+  finish(Response.json(job(run)));
   expect(await screen.findByRole("heading", { name: "Plan" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Run planning" })).toBeEnabled();
 });
 
+it("follows a long run until it is finished, then offers downloads", async () => {
+  replies["/api/plans"] = json(job(null, { status: "queued", progress: 0 }));
+  replies["/api/plans/p1"] = json(running(0.4));
+  render(<App />);
+  await runPlanning();
+  const bar = screen.getByRole("progressbar", { name: "Planning progress" });
+  await waitFor(() => {
+    expect(bar).toHaveAttribute("value", "0.4");
+  });
+  replies["/api/plans/p1"] = json(job(run));
+  expect(await screen.findByLabelText("Plan summary")).toBeInTheDocument();
+  expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  for (const [name, format] of [
+    [/CSV/, "csv"],
+    [/JSON/, "json"],
+  ] as const) {
+    const link = screen.getByRole("link", { name });
+    expect(link).toHaveAttribute("href", `/api/plans/p1/export?format=${format}`);
+    expect(link).toHaveAttribute("download");
+  }
+});
+
+it.each<[string, () => Promise<void>]>([
+  ["Cancel is pressed", () => userEvent.click(screen.getByRole("button", { name: "Cancel" }))],
+  [
+    "the scenario changes",
+    () => userEvent.selectOptions(screen.getByLabelText("Scenario"), "other"),
+  ],
+])("stops the run on the server when %s", async (_, act) => {
+  replies["/api/plans"] = json(running(0));
+  replies["/api/plans/p1"] = json(running(0.4));
+  render(<App />);
+  await runPlanning();
+  await waitFor(() => {
+    expect(fetchMock.mock.calls.some(([url]) => url === "/api/plans/p1")).toBe(true);
+  });
+  await act();
+  await waitFor(() => {
+    expect(fetchMock.mock.calls.filter(([url]) => url.endsWith("/cancel"))).toHaveLength(1);
+  });
+  expect(await screen.findByRole("button", { name: "Run planning" })).toBeEnabled();
+  expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
 it("shows the server's explanation when planning fails, then recovers", async () => {
-  replies["/api/plans"] = json({ detail: "The plan failed validation." }, 500);
+  replies["/api/plans"] = json(
+    job(null, { status: "failed", error: "The plan failed validation." }),
+  );
   render(<App />);
   await runPlanning();
   expect(await screen.findByRole("alert")).toHaveTextContent("The plan failed validation.");
 
-  replies["/api/plans"] = json(run);
+  replies["/api/plans"] = json(job(run));
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByRole("heading", { name: "Plan" })).toBeInTheDocument();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -382,10 +463,9 @@ it("says so when there are no scenarios", async () => {
 });
 
 it("reports a plan without any routes", async () => {
-  replies["/api/plans"] = json({
-    ...run,
-    plan: { ...run.plan, status: "no_feasible_solution", routes: [] },
-  });
+  replies["/api/plans"] = json(
+    job({ ...run, plan: { ...run.plan, status: "no_feasible_solution", routes: [] } }),
+  );
   render(<App />);
   await runPlanning();
   expect(await screen.findByText("No feasible solution")).toBeInTheDocument();

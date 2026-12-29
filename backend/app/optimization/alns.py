@@ -165,8 +165,14 @@ Repair = Callable[["Search", Solution, int], None]
 
 
 class Search:
-    def __init__(self, problem: Problem, settings: SearchSettings) -> None:
+    def __init__(
+        self,
+        problem: Problem,
+        settings: SearchSettings,
+        report: Callable[[float], None] = lambda _: None,
+    ) -> None:
         self.settings = settings
+        self.report = report
         self.network = Network(problem)
         self.rng = Random(settings.seed)
         self.fewer_vehicles = problem.mode is ObjectiveMode.VEHICLES_THEN_DISTANCE
@@ -220,6 +226,7 @@ class Search:
         scores = {name: [0.0, 0] for name in self.weights}
 
         for index in range(rounds):
+            self.report(0.0 if stop_when_complete else index / rounds)
             destroy = self._choose(DESTROY)
             repair = self._choose(REPAIR)
             candidate = Solution(dict(current.tours), list(current.left_out))
@@ -428,9 +435,18 @@ REPAIR: dict[str, Repair] = {
 }
 
 
-def adaptive_search(problem: Problem, routes: list[Route], settings: SearchSettings) -> StepResult:
-    """Improve the routes, or return them unchanged if nothing better is found."""
-    search = Search(problem, settings)
+def adaptive_search(
+    problem: Problem,
+    routes: list[Route],
+    settings: SearchSettings,
+    report: Callable[[float], None] = lambda _: None,
+) -> StepResult:
+    """Improve the routes, or return them unchanged if nothing better is found.
+
+    `report` is called every round with the progress from 0 to 1. Rounds spent on using fewer
+    vehicles report 0, because their number is not known in advance.
+    """
+    search = Search(problem, settings, report)
     network = search.network
     index_of = {vehicle.id: i for i, vehicle in enumerate(problem.scenario.vehicles)}
     tours = {}

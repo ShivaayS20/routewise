@@ -12,7 +12,6 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
-from app.benchmarks import or_tools
 from app.benchmarks.runner import (
     BENCHMARK_DIR,
     INSTANCE_DIR,
@@ -66,6 +65,9 @@ class OrToolsReport:
 
 
 def run_or_tools(paths: list[Path], time_limits: tuple[int, ...]) -> Iterator[OrToolsRun]:
+    # OR-Tools is a development tool, and reading saved results must work without it.
+    from app.benchmarks import or_tools
+
     for path in paths:
         scenario = load_solomon(path)
         for limit in time_limits:
@@ -191,6 +193,8 @@ def main(arguments: list[str]) -> None:
         sys.exit("Usage: python -m app.benchmarks.comparison [--report-only]")
     reference_adapter = TypeAdapter(OrToolsReport)
     if not arguments:
+        from app.benchmarks import or_tools
+
         runs: list[OrToolsRun] = []
         paths = sorted(INSTANCE_DIR.glob("*.txt"))
         for run in run_or_tools(paths, TIME_LIMITS_SECONDS):

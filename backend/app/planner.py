@@ -98,13 +98,20 @@ def run_planner(
     algorithm: Algorithm,
     mode: ObjectiveMode,
     search: SearchSettings = DEFAULT_SEARCH,
+    report: Callable[[float], None] = lambda _: None,
 ) -> PlanRun:
-    """Run each step of the algorithm, validating and measuring the plan after every one."""
+    """Run each step of the algorithm, validating and measuring the plan after every one.
+
+    `report` is called often with the progress from 0 to 1. It may raise to stop the run.
+    """
     problem = Problem(scenario, costs, mode)
     method = _METHODS[algorithm]
     steps: list[SolverStep] = []
 
+    progress = 0.0
+
     def record(name: str, solve: Callable[[], StepResult]) -> Plan:
+        report(progress)
         started = perf_counter()
         result = solve()
         runtime = perf_counter() - started
@@ -133,7 +140,8 @@ def run_planner(
     plan = improve_until_settled(plan)
     if method.searches:
         routes = list(plan.routes)
-        plan = record("adaptive_search", partial(adaptive_search, problem, routes, search))
+        plan = record("adaptive_search", partial(adaptive_search, problem, routes, search, report))
+        progress = 1.0
         plan = improve_until_settled(plan)
     return PlanRun(
         plan,

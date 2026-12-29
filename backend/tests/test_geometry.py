@@ -22,6 +22,7 @@ from app.routing.road_map import (
 )
 from app.routing.road_network import Road, RoadCosts, RoadNetwork
 from app.scenarios import SCENARIO_DIR, load_scenario
+from tests.helpers import run_plan
 
 DISTANCE = ObjectiveMode.OPERATIONAL_DISTANCE
 Segment = tuple[tuple[float, float], tuple[float, float]]
@@ -137,17 +138,17 @@ def test_streets_are_drawn_once(delhi: RoadMap) -> None:
 def test_api_returns_paths_only_for_real_roads(monkeypatch: pytest.MonkeyPatch) -> None:
     client = TestClient(create_app(), raise_server_exceptions=False)
     assert client.get("/api/road-map").json()["attribution"] == "© OpenStreetMap contributors"
-    body = client.post("/api/plans", json={"scenario_id": "central_delhi"}).json()
+    body = run_plan(client, scenario_id="central_delhi")["result"]
     assert [len(path["legs"]) for path in body["route_paths"]] == [
         len(route["stops"]) + 1 for route in body["plan"]["routes"]
     ]
-    tiny = client.post("/api/plans", json={"scenario_id": "tiny"}).json()
+    tiny = run_plan(client, scenario_id="tiny")["result"]
     assert tiny["route_paths"] is None
 
     def fail(*_: object) -> None:
         raise RoutePathError("broken")
 
     monkeypatch.setattr(main, "trace_routes", fail)
-    response = client.post("/api/plans", json={"scenario_id": "central_delhi"})
-    assert response.status_code == 500
-    assert "failed validation" in response.json()["detail"]
+    job = run_plan(client, scenario_id="central_delhi")
+    assert job["status"] == "failed"
+    assert "failed validation" in job["error"]

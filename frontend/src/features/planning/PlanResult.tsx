@@ -1,4 +1,5 @@
 import { Metrics } from "../../components/Metrics";
+import { exportUrl, type FinishedPlan } from "../../lib/api";
 import {
   formatDistance,
   formatDuration,
@@ -6,15 +7,13 @@ import {
   formatRuntime,
   formatTime,
 } from "../../lib/format";
-import type {
-  PlanRun,
-  PlanStatus,
-  Route,
-  Scenario,
-  UnservedOrder,
-  UnservedReason,
-} from "../../types";
+import type { PlanStatus, Route, Scenario, UnservedOrder, UnservedReason } from "../../types";
 import { methodLabel } from "./options";
+
+interface Props {
+  scenario: Scenario;
+  plan: FinishedPlan;
+}
 
 const STATUS_LABELS: Record<PlanStatus, string> = {
   optimal: "Proven optimal",
@@ -33,7 +32,7 @@ const REASON_LABELS: Record<UnservedReason, string> = {
   no_feasible_insertion: "No room was left in the planned routes",
 };
 
-export function PlanResult({ scenario, run }: { scenario: Scenario; run: PlanRun }) {
+export function PlanResult({ scenario, plan: { id, run } }: Props) {
   const { plan, objective } = run;
   const orderCount = objective.served_orders + objective.unserved_orders;
   return (
@@ -57,6 +56,15 @@ export function PlanResult({ scenario, run }: { scenario: Scenario; run: PlanRun
           { name: "Planning time", value: formatRuntime(run.runtime_seconds) },
         ]}
       />
+      <p className="downloads">
+        Download:{" "}
+        <a href={exportUrl(id, "csv")} download>
+          CSV for spreadsheets
+        </a>{" "}
+        <a href={exportUrl(id, "json")} download>
+          JSON with full details
+        </a>
+      </p>
       {plan.unserved.length > 0 && <UnservedOrders orders={plan.unserved} />}
       {plan.routes.map((route) => (
         <RouteTable key={route.vehicle_id} route={route} scenario={scenario} />

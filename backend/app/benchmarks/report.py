@@ -73,6 +73,28 @@ class Gap:
     distance_percent: float | None
 
 
+@dataclass(frozen=True, slots=True)
+class MethodSummary:
+    """One method's totals over the benchmark instances.
+
+    `extra_vehicles` is the total above the best-known results, over fully served instances.
+    `distance_gap_percent` is the average over the `distance_gap_instances` instances solved with
+    the best-known number of vehicles.
+    """
+
+    method: str
+    instances: int
+    fully_served_instances: int
+    customers: int
+    served_customers: int
+    vehicles: int
+    distance: float
+    extra_vehicles: int
+    distance_gap_percent: float | None
+    distance_gap_instances: int
+    average_seconds: float
+
+
 class ResultMismatchError(RuntimeError):
     """A saved result differs from what its own routes and instance file give."""
 
@@ -130,9 +152,8 @@ def gap(run: Run, best_known: BestKnown) -> Gap | None:
     return Gap(0, 100 * (distance - best.distance) / best.distance)
 
 
-def render_report(
-    routewise: BenchmarkReport, reference: OrToolsReport, best_known: BestKnown
-) -> str:
+def _series(routewise: BenchmarkReport, reference: OrToolsReport) -> dict[str, list[Run]]:
+    """Return one run for each instance and method, with the longest OR-Tools search last."""
     longest_limit = max(run.time_limit_seconds for run in reference.runs)
     or_tools_label = f"OR-Tools, {longest_limit} s"
     series: dict[str, list[Run]] = {
@@ -146,6 +167,41 @@ def render_report(
     series[or_tools_label] = [
         run for run in reference.runs if run.time_limit_seconds == longest_limit
     ]
+    return series
+
+
+def summarise(
+    routewise: BenchmarkReport, reference: OrToolsReport, best_known: BestKnown
+) -> list[MethodSummary]:
+    return [
+        _summarise(label, runs, best_known) for label, runs in _series(routewise, reference).items()
+    ]
+
+
+def _summarise(label: str, runs: Sequence[Run], best_known: BestKnown) -> MethodSummary:
+    gaps = [found for run in runs if (found := gap(run, best_known))]
+    percents = [g.distance_percent for g in gaps if g.distance_percent is not None]
+    served = sum(run.objective.served_orders for run in runs)
+    return MethodSummary(
+        method=label,
+        instances=len(runs),
+        fully_served_instances=len(gaps),
+        customers=served + sum(run.objective.unserved_orders for run in runs),
+        served_customers=served,
+        vehicles=sum(run.objective.vehicles_used for run in runs),
+        distance=sum(run.objective.distance for run in runs),
+        extra_vehicles=sum(g.extra_vehicles for g in gaps),
+        distance_gap_percent=mean(percents) if percents else None,
+        distance_gap_instances=len(percents),
+        average_seconds=mean(run.runtime_seconds for run in runs),
+    )
+
+
+def render_report(
+    routewise: BenchmarkReport, reference: OrToolsReport, best_known: BestKnown
+) -> str:
+    series = _series(routewise, reference)
+    *_, or_tools_label = series
     full = _METHOD_LABELS[Algorithm.CLARKE_WRIGHT_LOCAL_SEARCH]
     adaptive = _METHOD_LABELS[Algorithm.ADAPTIVE_SEARCH]
     instances = [run.instance for run in series[full]]
@@ -274,20 +330,18 @@ def _seed_table(routewise: BenchmarkReport, best_known: BestKnown) -> list[str]:
 def _overall_table(series: dict[str, list[Run]], best_known: BestKnown) -> list[str]:
     rows = []
     for label, runs in series.items():
-        gaps = [found for run in runs if (found := gap(run, best_known))]
-        percents = [g.distance_percent for g in gaps if g.distance_percent is not None]
-        served = sum(run.objective.served_orders for run in runs)
-        everyone = served + sum(run.objective.unserved_orders for run in runs)
+        found = _summarise(label, runs, best_known)
+        percent = found.distance_gap_percent
         rows.append(
             [
                 label,
-                f"{len(gaps)} of {len(runs)}",
-                f"{served} of {everyone}",
-                f"{sum(run.objective.vehicles_used for run in runs)}",
-                f"{sum(run.objective.distance for run in runs):.2f}",
-                f"{sum(g.extra_vehicles for g in gaps)}",
-                f"{mean(percents):+.2f}% ({len(percents)})" if percents else "none",
-                f"{mean(run.runtime_seconds for run in runs):.2f} s",
+                f"{found.fully_served_instances} of {found.instances}",
+                f"{found.served_customers} of {found.customers}",
+                f"{found.vehicles}",
+                f"{found.distance:.2f}",
+                f"{found.extra_vehicles}",
+                "none" if percent is None else f"{percent:+.2f}% ({found.distance_gap_instances})",
+                f"{found.average_seconds:.2f} s",
             ]
         )
     headings = [

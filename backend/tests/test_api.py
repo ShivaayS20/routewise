@@ -1,14 +1,17 @@
 from pathlib import Path
+from time import monotonic
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app import planner
+from app import jobs, planner
+from app.benchmarks.report import REPORT_PATH
 from app.main import create_app
 from app.optimization.baseline import nearest_feasible
 from app.optimization.evaluation import Problem, StepResult
 from app.planner import Algorithm
 from app.scenarios import SCENARIO_DIR, InvalidScenarioError
+from tests.helpers import run_plan
 
 
 @pytest.fixture(scope="module")
@@ -34,9 +37,10 @@ def test_scenario_detail(client: TestClient) -> None:
 
 
 def test_plan(client: TestClient) -> None:
-    response = client.post("/api/plans", json={"scenario_id": "tiny"})
-    assert response.status_code == 200
-    body = response.json()
+    job = run_plan(client, scenario_id="tiny")
+    assert (job["status"], job["progress"], job["error"]) == ("finished", 1, None)
+    assert job["request"]["algorithm"] == "nearest_feasible"
+    body = job["result"]
     assert body["plan"]["algorithm"] == "nearest_feasible"
     assert body["plan"]["status"] == "feasible"
     assert body["plan"]["routes"][1]["stops"] == [
@@ -96,9 +100,71 @@ def test_invalid_plan_is_never_returned(
     monkeypatch.setitem(
         planner._METHODS, Algorithm.NEAREST_FEASIBLE, planner.Method(repeat_first_route)
     )
+    job = run_plan(client, scenario_id="tiny")
+    assert (job["status"], job["result"]) == ("failed", None)
+    assert "failed validation" in job["error"]
+    export = client.get(f"/api/plans/{job['id']}/export", params={"format": "csv"})
+    assert export.status_code == 409
+
+
+def test_long_run_can_be_followed_and_cancelled(client: TestClient) -> None:
+    request = {"scenario_id": "central_delhi", "algorithm": "adaptive_search"}
+    job = client.post("/api/plans", json=request).json()
+    assert job["status"] in ("queued", "running")
+    url = f"/api/plans/{job['id']}"
+    limit = monotonic() + 30
+    while not job["progress"]:
+        assert monotonic() < limit
+        job = client.get(url).json()
+    assert job["status"] == "running"
+    assert 0 < job["progress"] < 1
+    client.post(f"{url}/cancel")
+    while job["status"] == "running":
+        assert monotonic() < limit
+        job = client.get(url).json()
+    assert (job["status"], job["result"]) == ("cancelled", None)
+
+
+def test_unknown_plan(client: TestClient) -> None:
+    assert client.get("/api/plans/none").status_code == 404
+    assert client.post("/api/plans/none/cancel").status_code == 404
+
+
+def test_too_many_waiting_plans(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(jobs, "MAX_WAITING", 0)
     response = client.post("/api/plans", json={"scenario_id": "tiny"})
-    assert response.status_code == 500
-    assert "failed validation" in response.json()["detail"]
+    assert response.status_code == 503
+    assert "Too many plans" in response.json()["detail"]
+
+
+def test_comparison_of_two_methods(client: TestClient) -> None:
+    first, second = (
+        run_plan(client, scenario_id="central_delhi", algorithm=method)
+        for method in ("nearest_feasible", "clarke_wright")
+    )
+    ids = {"first_id": first["id"], "second_id": second["id"]}
+    body = client.post("/api/plans/compare", json=ids).json()
+    before, after = (job["result"]["objective"] for job in (first, second))
+    assert body["same_deliveries"] is True
+    assert body["distance_change"] == pytest.approx(after["distance"] / before["distance"] - 1)
+    assert body["duration_change"] == pytest.approx(after["duration"] / before["duration"] - 1)
+    assert body["overloaded_vehicles"] == []
+
+
+def test_comparison_needs_the_same_scenario(client: TestClient) -> None:
+    ids = [run_plan(client, scenario_id=name)["id"] for name in ("tiny", "central_delhi")]
+    response = client.post("/api/plans/compare", json={"first_id": ids[0], "second_id": ids[1]})
+    assert response.status_code == 409
+
+
+def test_benchmarks_match_the_report(client: TestClient) -> None:
+    methods = client.get("/api/benchmarks").json()["methods"]
+    report = REPORT_PATH.read_text(encoding="utf-8")
+    assert [method["method"] for method in methods][-2:] == ["Adaptive search", "OR-Tools, 30 s"]
+    for method in methods:
+        row = f"| {method['method']} | {method['fully_served_instances']} of 12 "
+        assert row in report
+        assert f"| {method['vehicles']} | {method['distance']:.2f} |" in report
 
 
 def test_malformed_scenario_file_stops_startup(tmp_path: Path) -> None:

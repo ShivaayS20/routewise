@@ -5,7 +5,14 @@ import {
   formatNumber,
   formatPercent,
 } from "../../lib/format";
-import type { DemandComparison, DemandForecast, PlanRun, Scenario } from "../../types";
+import type { DemandForecast, PlanRun, Scenario } from "../../types";
+
+/** `overloaded` lists vehicles whose planned route could not carry the forecast demand. */
+export interface DemandComparison {
+  planned: PlanRun;
+  forecast: PlanRun;
+  overloaded: string[];
+}
 
 interface Props {
   scenario: Scenario;
@@ -14,7 +21,7 @@ interface Props {
 }
 
 export function DemandEffect({ scenario, forecast, comparison }: Props) {
-  const { planned, forecast: expected, overloaded_vehicles: overloaded } = comparison;
+  const { planned, forecast: expected, overloaded } = comparison;
   const measures: { name: string; show: (run: PlanRun) => string }[] = [
     { name: "Orders served", show: ({ objective }) => String(objective.served_orders) },
     { name: "Demand served", show: ({ load }) => formatNumber(load.served_demand) },

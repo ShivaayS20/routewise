@@ -254,3 +254,18 @@ td {
   height: 0.3rem;
   border-radius: 0.15rem;
 }
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.progress progress {
+  flex: 1;
+  max-width: 24rem;
+}
+
+.downloads a {
+  margin-left: 0.75rem;
+}

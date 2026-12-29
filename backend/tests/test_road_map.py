@@ -23,6 +23,7 @@ from app.routing.road_map import (
 )
 from app.routing.road_network import RoadCosts
 from app.scenarios import SCENARIO_DIR, load_scenario
+from tests.helpers import run_plan
 
 # 0.001 degrees of latitude is about 111 m.
 NODES = {"n1": (77.0, 28.0), "n2": (77.0, 28.001), "n3": (77.0, 28.002)}
@@ -214,7 +215,7 @@ def test_delhi_scenario_follows_roads_and_explains_every_problem(
 
 def test_api_plans_the_delhi_scenario_on_roads(delhi: RoadMap, problems: Scenario) -> None:
     client = TestClient(create_app())
-    body = client.post("/api/plans", json={"scenario_id": problems.id}).json()
+    body = run_plan(client, scenario_id=problems.id)["result"]
     costs = prepare_costs(problems, delhi)
     assert len(body["route_paths"]) == len(body["plan"]["routes"])
     first = body["plan"]["routes"][0]

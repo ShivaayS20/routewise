@@ -1,7 +1,10 @@
 from collections.abc import Iterable
 from dataclasses import replace
 from random import Random
+from time import monotonic, sleep
 from typing import Any
+
+from fastapi.testclient import TestClient
 
 from app.domain.models import (
     CoordinateSystem,
@@ -107,3 +110,16 @@ def problem_with_routes(
     built = [problem.build(v, r) for v, r in zip(vehicles, routes, strict=False)]
     assert all(built)
     return problem, [route for route in built if route]
+
+
+def run_plan(client: TestClient, **request: object) -> Any:
+    """Start a plan through the API and return the run once it has ended."""
+    response = client.post("/api/plans", json=request)
+    assert response.status_code == 202, response.text
+    job = response.json()
+    limit = monotonic() + 60
+    while job["status"] in ("queued", "running"):
+        assert monotonic() < limit, "planning took too long"
+        sleep(0.005)
+        job = client.get(f"/api/plans/{job['id']}").json()
+    return job

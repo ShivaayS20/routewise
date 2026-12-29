@@ -102,9 +102,28 @@
         }
       }
     },
+    "/api/benchmarks": {
+      "get": {
+        "summary": "Get Benchmarks",
+        "operationId": "get_benchmarks_api_benchmarks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BenchmarkSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/plans": {
       "post": {
         "summary": "Create Plan",
+        "description": "Start planning. Poll the plan by its ID until it is finished.",
         "operationId": "create_plan_api_plans_post",
         "requestBody": {
           "content": {
@@ -117,12 +136,12 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "202": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlanResult"
+                  "$ref": "#/components/schemas/PlanJob"
                 }
               }
             }
@@ -140,15 +159,93 @@
         }
       }
     },
-    "/api/demand-comparisons": {
+    "/api/plans/{plan_id}": {
+      "get": {
+        "summary": "Get Plan",
+        "operationId": "get_plan_api_plans__plan_id__get",
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanJob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_id}/cancel": {
       "post": {
-        "summary": "Compare Demand",
-        "operationId": "compare_demand_api_demand_comparisons_post",
+        "summary": "Cancel Plan",
+        "operationId": "cancel_plan_api_plans__plan_id__cancel_post",
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanJob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/compare": {
+      "post": {
+        "summary": "Compare Plans",
+        "operationId": "compare_plans_api_plans_compare_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PlanRequest"
+                "$ref": "#/components/schemas/CompareRequest"
               }
             }
           },
@@ -160,9 +257,53 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DemandComparison"
+                  "$ref": "#/components/schemas/PlanComparison"
                 }
               }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_id}/export": {
+      "get": {
+        "summary": "Export Plan",
+        "operationId": "export_plan_api_plans__plan_id__export_get",
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ExportFormat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {},
+              "application/json": {}
             }
           },
           "422": {
@@ -192,6 +333,46 @@
         ],
         "title": "Algorithm"
       },
+      "BenchmarkSummary": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "methods": {
+            "items": {
+              "$ref": "#/components/schemas/MethodSummary"
+            },
+            "type": "array",
+            "title": "Methods"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "methods"
+        ],
+        "title": "BenchmarkSummary"
+      },
+      "CompareRequest": {
+        "properties": {
+          "first_id": {
+            "type": "string",
+            "title": "First Id"
+          },
+          "second_id": {
+            "type": "string",
+            "title": "Second Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first_id",
+          "second_id"
+        ],
+        "title": "CompareRequest"
+      },
       "CoordinateSystem": {
         "type": "string",
         "enum": [
@@ -200,30 +381,13 @@
         ],
         "title": "CoordinateSystem"
       },
-      "DemandComparison": {
-        "properties": {
-          "planned": {
-            "$ref": "#/components/schemas/PlanResult"
-          },
-          "forecast": {
-            "$ref": "#/components/schemas/PlanResult"
-          },
-          "overloaded_vehicles": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Overloaded Vehicles"
-          }
-        },
-        "type": "object",
-        "required": [
+      "Demand": {
+        "type": "string",
+        "enum": [
           "planned",
-          "forecast",
-          "overloaded_vehicles"
+          "forecast"
         ],
-        "title": "DemandComparison",
-        "description": "The same method and goal, run on the planned orders and on forecast demand.\n\n`overloaded_vehicles` could not carry their planned-order routes if the forecast were right."
+        "title": "Demand"
       },
       "DemandForecast": {
         "properties": {
@@ -283,6 +447,14 @@
         ],
         "title": "Depot"
       },
+      "ExportFormat": {
+        "type": "string",
+        "enum": [
+          "csv",
+          "json"
+        ],
+        "title": "ExportFormat"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -308,6 +480,17 @@
           "status"
         ],
         "title": "Health"
+      },
+      "JobStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "finished",
+          "failed",
+          "cancelled"
+        ],
+        "title": "JobStatus"
       },
       "LoadSummary": {
         "properties": {
@@ -351,6 +534,77 @@
         ],
         "title": "Location",
         "description": "`x` is longitude and `y` is latitude in geographic scenarios."
+      },
+      "MethodSummary": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "instances": {
+            "type": "integer",
+            "title": "Instances"
+          },
+          "fully_served_instances": {
+            "type": "integer",
+            "title": "Fully Served Instances"
+          },
+          "customers": {
+            "type": "integer",
+            "title": "Customers"
+          },
+          "served_customers": {
+            "type": "integer",
+            "title": "Served Customers"
+          },
+          "vehicles": {
+            "type": "integer",
+            "title": "Vehicles"
+          },
+          "distance": {
+            "type": "number",
+            "title": "Distance"
+          },
+          "extra_vehicles": {
+            "type": "integer",
+            "title": "Extra Vehicles"
+          },
+          "distance_gap_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Gap Percent"
+          },
+          "distance_gap_instances": {
+            "type": "integer",
+            "title": "Distance Gap Instances"
+          },
+          "average_seconds": {
+            "type": "number",
+            "title": "Average Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "instances",
+          "fully_served_instances",
+          "customers",
+          "served_customers",
+          "vehicles",
+          "distance",
+          "extra_vehicles",
+          "distance_gap_percent",
+          "distance_gap_instances",
+          "average_seconds"
+        ],
+        "title": "MethodSummary",
+        "description": "One method's totals over the benchmark instances.\n\n`extra_vehicles` is the total above the best-known results, over fully served instances.\n`distance_gap_percent` is the average over the `distance_gap_instances` instances solved with\nthe best-known number of vehicles."
       },
       "MoveCounts": {
         "properties": {
@@ -516,6 +770,108 @@
         ],
         "title": "Plan"
       },
+      "PlanComparison": {
+        "properties": {
+          "same_deliveries": {
+            "type": "boolean",
+            "title": "Same Deliveries"
+          },
+          "distance_change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Change"
+          },
+          "duration_change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Change"
+          },
+          "overloaded_vehicles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Overloaded Vehicles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "same_deliveries",
+          "distance_change",
+          "duration_change",
+          "overloaded_vehicles"
+        ],
+        "title": "PlanComparison",
+        "description": "How the second plan differs from the first.\n\nThe changes are shares, such as -0.1 for 10% less. They are null when the plans do not deliver\nthe same orders and amounts, because more driving may then only mean more deliveries.\n`overloaded_vehicles` could not carry their route in the first plan with the second's demand."
+      },
+      "PlanJob": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "request": {
+            "$ref": "#/components/schemas/PlanRequest"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "progress": {
+            "type": "number",
+            "title": "Progress"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "request",
+          "status",
+          "progress",
+          "error",
+          "result"
+        ],
+        "title": "PlanJob",
+        "description": "A planning run. `result` is null until it is finished, and `error` unless it failed."
+      },
       "PlanRequest": {
         "properties": {
           "scenario_id": {
@@ -529,6 +885,10 @@
           "objective_mode": {
             "$ref": "#/components/schemas/ObjectiveMode",
             "default": "operational_distance"
+          },
+          "demand": {
+            "$ref": "#/components/schemas/Demand",
+            "default": "planned"
           }
         },
         "additionalProperties": false,

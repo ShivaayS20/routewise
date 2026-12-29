@@ -2,11 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { Choice } from "../../components/Choice";
 import { Metrics } from "../../components/Metrics";
 import { RequestStatus } from "../../components/RequestStatus";
-import { compareDemand, createPlan, getScenario } from "../../lib/api";
+import { comparePlans, type FinishedPlan, getScenario, runPlan } from "../../lib/api";
 import { formatNumber } from "../../lib/format";
 import { useRequest } from "../../lib/useRequest";
-import type { Algorithm, DemandComparison, ObjectiveMode, PlanRun, Scenario } from "../../types";
-import { DemandEffect } from "./DemandEffect";
+import type { Algorithm, ObjectiveMode, Scenario } from "../../types";
+import { type DemandComparison, DemandEffect } from "./DemandEffect";
 import { type DemandSource, demandOptions, GOALS, METHODS } from "./options";
 import { PlanResult } from "./PlanResult";
 import { RouteMap } from "./RouteMap";
@@ -27,9 +27,8 @@ export function ScenarioWorkspace({ scenarioId }: { scenarioId: string }) {
   return <Planner scenario={state.data} />;
 }
 
-/** `run` is the plan on screen. `comparison` is set when it was made for forecast demand. */
-interface Result {
-  run: PlanRun;
+/** The plan on screen. `comparison` is set when it was made for forecast demand. */
+interface Result extends FinishedPlan {
   comparison: DemandComparison | null;
 }
 
@@ -43,17 +42,31 @@ function Planner({ scenario }: { scenario: Scenario }) {
       ? total(forecast.zones, "forecast")
       : total(scenario.orders, "demand");
   const runPlanner = useCallback(
-    async (signal: AbortSignal): Promise<Result> => {
+    async (signal: AbortSignal, onProgress: (progress: number) => void): Promise<Result> => {
       const request = { scenario_id: scenario.id, algorithm, objective_mode: goal };
       if (demand === "planned") {
-        return { run: await createPlan(request, signal), comparison: null };
+        const plan = await runPlan({ ...request, demand }, signal, onProgress);
+        return { ...plan, comparison: null };
       }
-      const comparison = await compareDemand(request, signal);
-      return { run: comparison.forecast, comparison };
+      const planned = await runPlan({ ...request, demand: "planned" }, signal, (progress) => {
+        onProgress(progress / 2);
+      });
+      const expected = await runPlan({ ...request, demand }, signal, (progress) => {
+        onProgress(0.5 + progress / 2);
+      });
+      const { overloaded_vehicles } = await comparePlans(planned.id, expected.id, signal);
+      return {
+        ...expected,
+        comparison: {
+          planned: planned.run,
+          forecast: expected.run,
+          overloaded: overloaded_vehicles,
+        },
+      };
     },
     [scenario.id, algorithm, goal, demand],
   );
-  const { state, start } = useRequest(runPlanner);
+  const { state, start, cancel } = useRequest(runPlanner);
 
   return (
     <>
@@ -97,6 +110,15 @@ function Planner({ scenario }: { scenario: Scenario }) {
       {(state.status === "loading" || state.status === "error") && (
         <RequestStatus state={state} loadingText="Planning routes…" onRetry={start} />
       )}
+      {state.status === "loading" && (
+        <div className="progress">
+          {/* Without a value the bar shows that work goes on, but not how much is left. */}
+          <progress aria-label="Planning progress" value={state.progress || undefined} />
+          <button type="button" onClick={cancel}>
+            Cancel
+          </button>
+        </div>
+      )}
       {scenario.coordinate_system === "geographic" && (
         <RouteMap scenario={scenario} run={state.status === "ready" ? state.data.run : null} />
       )}
@@ -109,7 +131,7 @@ function Planner({ scenario }: { scenario: Scenario }) {
               comparison={state.data.comparison}
             />
           )}
-          <PlanResult scenario={scenario} run={state.data.run} />
+          <PlanResult scenario={scenario} plan={state.data} />
         </>
       )}
     </>

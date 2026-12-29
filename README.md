@@ -34,6 +34,9 @@ Press Ctrl+C to stop. To restart the API automatically while editing it, run the
 separate terminals instead: `.venv\Scripts\python -m uvicorn app.main:app --reload` in `backend`
 and `npm run dev` in `frontend`.
 
+A finished plan can be downloaded as CSV or JSON. The latest 50 plans are kept until the service
+restarts.
+
 Interactive API documentation is at <http://127.0.0.1:8000/docs>.
 
 ### Checks

@@ -272,6 +272,32 @@ methods and cannot be chosen in the interface. It is installed only with the dev
 The [comparison report](../backend/data/benchmarks/results/comparison.md) lists what is and is not
 equivalent. A test checks that it matches the saved results.
 
+## Planning runs
+
+- `POST /api/plans` starts a run and returns its ID at once. `GET /api/plans/{id}` returns its
+  status, its progress and, once finished, its result. The interface asks at most twice a second.
+- One background thread plans one request at a time. Planning is pure Python, so several at once
+  would only slow each other down. A single-instance demonstration does not need a job queue service.
+- Up to 10 runs may be waiting or running; further requests are refused with an explanation.
+- The latest 50 runs are kept in memory and are lost on restart. A database is not justified, because
+  the same request gives the same plan again.
+- Cancelling takes effect at the next progress report: every round of the adaptive search, and
+  between the steps of other methods. Leaving the page's scenario cancels its run too.
+- Progress is known only for the main rounds of the adaptive search. Otherwise the bar shows that
+  work continues without claiming how much is left.
+- Failures return a plain explanation. Details go only to the server log.
+
+`POST /api/plans/compare` compares two finished runs for one scenario. It gives a change in distance
+and time only when both serve the same orders with the same demand.
+
+### Downloads
+
+- Both files are made from the stored, validated result; nothing is planned again.
+- **JSON** holds the request, the scenario with the demand that was planned, and the full result.
+  The plan can be validated again from this file and the road map.
+- **CSV** has one row for each departure, stop, return and unserved order. Minutes and loads keep
+  full precision; clock times are rounded to the minute.
+
 ## Code structure
 
 - Domain models are standard-library dataclasses. Pydantic validates JSON directly into them, so

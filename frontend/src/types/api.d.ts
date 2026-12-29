@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/benchmarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Benchmarks */
+        get: operations["get_benchmarks_api_benchmarks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plans": {
         parameters: {
             query?: never;
@@ -81,7 +98,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create Plan */
+        /**
+         * Create Plan
+         * @description Start planning. Poll the plan by its ID until it is finished.
+         */
         post: operations["create_plan_api_plans_post"];
         delete?: never;
         options?: never;
@@ -89,7 +109,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/demand-comparisons": {
+    "/api/plans/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plan */
+        get: operations["get_plan_api_plans__plan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plans/{plan_id}/cancel": {
         parameters: {
             query?: never;
             header?: never;
@@ -98,8 +135,42 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Compare Demand */
-        post: operations["compare_demand_api_demand_comparisons_post"];
+        /** Cancel Plan */
+        post: operations["cancel_plan_api_plans__plan_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plans/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compare Plans */
+        post: operations["compare_plans_api_plans_compare_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plans/{plan_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Plan */
+        get: operations["export_plan_api_plans__plan_id__export_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -115,23 +186,30 @@ export interface components {
          * @enum {string}
          */
         Algorithm: "nearest_feasible" | "clarke_wright" | "clarke_wright_two_opt" | "clarke_wright_local_search" | "adaptive_search";
+        /** BenchmarkSummary */
+        BenchmarkSummary: {
+            /** Description */
+            description: string;
+            /** Methods */
+            methods: components["schemas"]["MethodSummary"][];
+        };
+        /** CompareRequest */
+        CompareRequest: {
+            /** First Id */
+            first_id: string;
+            /** Second Id */
+            second_id: string;
+        };
         /**
          * CoordinateSystem
          * @enum {string}
          */
         CoordinateSystem: "planar" | "geographic";
         /**
-         * DemandComparison
-         * @description The same method and goal, run on the planned orders and on forecast demand.
-         *
-         *     `overloaded_vehicles` could not carry their planned-order routes if the forecast were right.
+         * Demand
+         * @enum {string}
          */
-        DemandComparison: {
-            planned: components["schemas"]["PlanResult"];
-            forecast: components["schemas"]["PlanResult"];
-            /** Overloaded Vehicles */
-            overloaded_vehicles: string[];
-        };
+        Demand: "planned" | "forecast";
         /**
          * DemandForecast
          * @description Forecast demand for the day after the history ends.
@@ -161,6 +239,11 @@ export interface components {
             id: string;
             location: components["schemas"]["Location"];
         };
+        /**
+         * ExportFormat
+         * @enum {string}
+         */
+        ExportFormat: "csv" | "json";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -171,6 +254,11 @@ export interface components {
             /** Status */
             status: string;
         };
+        /**
+         * JobStatus
+         * @enum {string}
+         */
+        JobStatus: "queued" | "running" | "finished" | "failed" | "cancelled";
         /**
          * LoadSummary
          * @description `utilisation` is the share of the used vehicles' capacity that is filled at the depot.
@@ -192,6 +280,38 @@ export interface components {
             x: number;
             /** Y */
             y: number;
+        };
+        /**
+         * MethodSummary
+         * @description One method's totals over the benchmark instances.
+         *
+         *     `extra_vehicles` is the total above the best-known results, over fully served instances.
+         *     `distance_gap_percent` is the average over the `distance_gap_instances` instances solved with
+         *     the best-known number of vehicles.
+         */
+        MethodSummary: {
+            /** Method */
+            method: string;
+            /** Instances */
+            instances: number;
+            /** Fully Served Instances */
+            fully_served_instances: number;
+            /** Customers */
+            customers: number;
+            /** Served Customers */
+            served_customers: number;
+            /** Vehicles */
+            vehicles: number;
+            /** Distance */
+            distance: number;
+            /** Extra Vehicles */
+            extra_vehicles: number;
+            /** Distance Gap Percent */
+            distance_gap_percent: number | null;
+            /** Distance Gap Instances */
+            distance_gap_instances: number;
+            /** Average Seconds */
+            average_seconds: number;
         };
         /** MoveCounts */
         MoveCounts: {
@@ -260,6 +380,44 @@ export interface components {
             /** Unserved */
             unserved: components["schemas"]["UnservedOrder"][];
         };
+        /**
+         * PlanComparison
+         * @description How the second plan differs from the first.
+         *
+         *     The changes are shares, such as -0.1 for 10% less. They are null when the plans do not deliver
+         *     the same orders and amounts, because more driving may then only mean more deliveries.
+         *     `overloaded_vehicles` could not carry their route in the first plan with the second's demand.
+         */
+        PlanComparison: {
+            /** Same Deliveries */
+            same_deliveries: boolean;
+            /** Distance Change */
+            distance_change: number | null;
+            /** Duration Change */
+            duration_change: number | null;
+            /** Overloaded Vehicles */
+            overloaded_vehicles: string[];
+        };
+        /**
+         * PlanJob
+         * @description A planning run. `result` is null until it is finished, and `error` unless it failed.
+         */
+        PlanJob: {
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            request: components["schemas"]["PlanRequest"];
+            status: components["schemas"]["JobStatus"];
+            /** Progress */
+            progress: number;
+            /** Error */
+            error: string | null;
+            result: components["schemas"]["PlanResult"] | null;
+        };
         /** PlanRequest */
         PlanRequest: {
             /** Scenario Id */
@@ -268,6 +426,8 @@ export interface components {
             algorithm: components["schemas"]["Algorithm"];
             /** @default operational_distance */
             objective_mode: components["schemas"]["ObjectiveMode"];
+            /** @default planned */
+            demand: components["schemas"]["Demand"];
         };
         /**
          * PlanResult
@@ -630,6 +790,26 @@ export interface operations {
             };
         };
     };
+    get_benchmarks_api_benchmarks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BenchmarkSummary"];
+                };
+            };
+        };
+    };
     create_plan_api_plans_post: {
         parameters: {
             query?: never;
@@ -644,12 +824,12 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            200: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PlanResult"];
+                    "application/json": components["schemas"]["PlanJob"];
                 };
             };
             /** @description Validation Error */
@@ -663,7 +843,69 @@ export interface operations {
             };
         };
     };
-    compare_demand_api_demand_comparisons_post: {
+    get_plan_api_plans__plan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanJob"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_plan_api_plans__plan_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanJob"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_plans_api_plans_compare_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -672,7 +914,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PlanRequest"];
+                "application/json": components["schemas"]["CompareRequest"];
             };
         };
         responses: {
@@ -682,7 +924,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DemandComparison"];
+                    "application/json": components["schemas"]["PlanComparison"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_plan_api_plans__plan_id__export_get: {
+        parameters: {
+            query: {
+                format: components["schemas"]["ExportFormat"];
+            };
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

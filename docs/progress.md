@@ -379,3 +379,24 @@ four vehicles more than the best known. Its weakest distance is on C204, 13.64% 
 **Known defects:** none. The page waits while the search runs and cannot show its progress yet.
 
 **Next (Day 16):** handling of longer runs, and CSV and JSON exports.
+
+## Day 16: planning runs and downloads
+
+**Done**
+
+- Planning runs in the background with a status, a progress bar and a Cancel button.
+- CSV and JSON downloads of the validated plan.
+- API endpoints to compare two plans and to list the benchmark results.
+- Forecast planning uses the same runs, which replaces its separate endpoint.
+
+**Evidence:** 376 backend and 25 frontend tests pass; formatting, lint and type checks are clean.
+Tests download every method's Delhi plan for planned and forecast demand, compare both files with the
+stored plan, and validate the plan again from the JSON file. In the browser, all five methods ran,
+both files listed the same stops as the page, and cancelling stopped the run on the server.
+
+**Authored lines:** backend 4596, frontend 1270, tests 3676 (backend 3160, frontend 516).
+
+**Known defects:** none. Plans are lost when the service restarts, and their download links then
+fail. The benchmark list is not shown in the app yet.
+
+**Next (Day 17):** the full planning workspace, including choosing vehicles.
