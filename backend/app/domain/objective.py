@@ -60,3 +60,36 @@ def route_cost(route: Route, mode: ObjectiveMode) -> float:
     if mode is ObjectiveMode.OPERATIONAL_DURATION:
         return route_duration(route)
     return route.distance
+
+
+@dataclass(frozen=True, slots=True)
+class RouteSummary:
+    """`duration` runs from leaving the depot to returning. `waiting` is time before windows open.
+
+    `utilisation` is the share of the vehicle's capacity that is used.
+    """
+
+    vehicle_id: str
+    duration: float
+    waiting: float
+    load: float
+    utilisation: float
+
+
+def summarise_routes(scenario: Scenario, plan: Plan) -> tuple[RouteSummary, ...]:
+    """Summarise every route, in the plan's order."""
+    capacity = {vehicle.id: vehicle.capacity for vehicle in scenario.vehicles}
+    demand = {order.id: order.demand for order in scenario.orders}
+    summaries = []
+    for route in plan.routes:
+        load = sum(demand[stop.order_id] for stop in route.stops)
+        summaries.append(
+            RouteSummary(
+                vehicle_id=route.vehicle_id,
+                duration=route_duration(route),
+                waiting=sum(stop.service_start - stop.arrival for stop in route.stops),
+                load=load,
+                utilisation=load / capacity[route.vehicle_id],
+            )
+        )
+    return tuple(summaries)

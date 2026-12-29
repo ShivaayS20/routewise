@@ -298,6 +298,18 @@ and time only when both serve the same orders with the same demand.
 - **CSV** has one row for each departure, stop, return and unserved order. Minutes and loads keep
   full precision; clock times are rounded to the minute.
 
+## Planning workspace
+
+- The setup column holds the scenario and every choice. The results column shows the plan, the map,
+  the chosen order, and then the vehicles and routes.
+- Unticking a vehicle plans without it. The request lists the vehicles that may be used, so the
+  plan, its downloads and its reasons for unserved orders all use the same fleet.
+- Choosing a vehicle in the table or on the map fades the others. Choosing a stop also shows the
+  order. Everything on the map can be reached from the tables, which work without a map.
+- Hiding a route affects only the map. A chosen vehicle is always drawn.
+- "Feasible" is explained beside the result, because it does not mean that no better plan exists.
+- The plan on screen keeps the demand it was made for when the choices change.
+
 ## Code structure
 
 - Domain models are standard-library dataclasses. Pydantic validates JSON directly into them, so

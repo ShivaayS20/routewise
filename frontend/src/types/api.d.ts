@@ -418,7 +418,10 @@ export interface components {
             error: string | null;
             result: components["schemas"]["PlanResult"] | null;
         };
-        /** PlanRequest */
+        /**
+         * PlanRequest
+         * @description `vehicle_ids` are the vehicles that may be used. Null means the whole fleet.
+         */
         PlanRequest: {
             /** Scenario Id */
             scenario_id: string;
@@ -428,6 +431,8 @@ export interface components {
             objective_mode: components["schemas"]["ObjectiveMode"];
             /** @default planned */
             demand: components["schemas"]["Demand"];
+            /** Vehicle Ids */
+            vehicle_ids?: string[] | null;
         };
         /**
          * PlanResult
@@ -442,6 +447,8 @@ export interface components {
             /** Runtime Seconds */
             runtime_seconds: number;
             load: components["schemas"]["LoadSummary"];
+            /** Route Summaries */
+            route_summaries: components["schemas"]["RouteSummary"][];
             /** Route Paths */
             route_paths: components["schemas"]["RoutePath"][] | null;
         };
@@ -481,6 +488,24 @@ export interface components {
                 number,
                 number
             ][][];
+        };
+        /**
+         * RouteSummary
+         * @description `duration` runs from leaving the depot to returning. `waiting` is time before windows open.
+         *
+         *     `utilisation` is the share of the vehicle's capacity that is used.
+         */
+        RouteSummary: {
+            /** Vehicle Id */
+            vehicle_id: string;
+            /** Duration */
+            duration: number;
+            /** Waiting */
+            waiting: number;
+            /** Load */
+            load: number;
+            /** Utilisation */
+            utilisation: number;
         };
         /**
          * ScenarioDetail

@@ -172,3 +172,49 @@ def test_malformed_scenario_file_stops_startup(tmp_path: Path) -> None:
     (tmp_path / "bad.json").write_text(valid.replace('"demand": 4', '"demand": -4'), "utf-8")
     with pytest.raises(InvalidScenarioError, match="demand must be positive"):
         create_app(tmp_path)
+
+
+def test_only_chosen_vehicles_are_used(client: TestClient) -> None:
+    request = {"scenario_id": "central_delhi", "algorithm": "clarke_wright"}
+    few = run_plan(client, **request, vehicle_ids=["V2", "V5"])
+    result = few["result"]
+    assert {route["vehicle_id"] for route in result["plan"]["routes"]} == {"V2", "V5"}
+    assert result["plan"]["unserved"]
+    export = client.get(f"/api/plans/{few['id']}/export", params={"format": "json"}).json()
+    assert [vehicle["id"] for vehicle in export["scenario"]["vehicles"]] == ["V2", "V5"]
+
+    # Plans made with different vehicles can still be compared.
+    everyone = run_plan(client, **request, demand="forecast")
+    for ids in ((everyone["id"], few["id"]), (few["id"], everyone["id"])):
+        body = {"first_id": ids[0], "second_id": ids[1]}
+        response = client.post("/api/plans/compare", json=body)
+        assert response.status_code == 200
+        assert response.json()["same_deliveries"] is False
+
+
+@pytest.mark.parametrize(
+    ("vehicle_ids", "message"), [([], "at least 1"), (["V1", "V9"], "no vehicle 'V9'")]
+)
+def test_impossible_vehicle_choice(
+    client: TestClient, vehicle_ids: list[str], message: str
+) -> None:
+    body = {"scenario_id": "tiny", "vehicle_ids": vehicle_ids}
+    response = client.post("/api/plans", json=body)
+    assert response.status_code == 422
+    assert message in response.text
+
+
+def test_route_summaries(client: TestClient) -> None:
+    result = run_plan(client, scenario_id="tiny")["result"]
+    first, second = result["route_summaries"]
+    assert [first["vehicle_id"], second["vehicle_id"]] == ["V1", "V2"]
+    # Hand-worked: vehicle 2 reaches C at 8, waits until 20, and is back at 30.
+    assert second == {
+        "vehicle_id": "V2",
+        "duration": 30,
+        "waiting": 12,
+        "load": 4,
+        "utilisation": 0.5,
+    }
+    assert first["duration"] + second["duration"] == result["objective"]["duration"]
+    assert first["utilisation"] == 1

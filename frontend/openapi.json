@@ -889,6 +889,21 @@
           "demand": {
             "$ref": "#/components/schemas/Demand",
             "default": "planned"
+          },
+          "vehicle_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Ids"
           }
         },
         "additionalProperties": false,
@@ -896,7 +911,8 @@
         "required": [
           "scenario_id"
         ],
-        "title": "PlanRequest"
+        "title": "PlanRequest",
+        "description": "`vehicle_ids` are the vehicles that may be used. Null means the whole fleet."
       },
       "PlanResult": {
         "properties": {
@@ -930,6 +946,13 @@
           "load": {
             "$ref": "#/components/schemas/LoadSummary"
           },
+          "route_summaries": {
+            "items": {
+              "$ref": "#/components/schemas/RouteSummary"
+            },
+            "type": "array",
+            "title": "Route Summaries"
+          },
           "route_paths": {
             "anyOf": [
               {
@@ -953,6 +976,7 @@
           "search",
           "runtime_seconds",
           "load",
+          "route_summaries",
           "route_paths"
         ],
         "title": "PlanResult",
@@ -1040,6 +1064,40 @@
         ],
         "title": "RoutePath",
         "description": "The streets a vehicle drives, as longitude and latitude.\n\nThere is one leg to each stop in order, then one back to the depot. A leg between two places at\nthe same junction is that single point."
+      },
+      "RouteSummary": {
+        "properties": {
+          "vehicle_id": {
+            "type": "string",
+            "title": "Vehicle Id"
+          },
+          "duration": {
+            "type": "number",
+            "title": "Duration"
+          },
+          "waiting": {
+            "type": "number",
+            "title": "Waiting"
+          },
+          "load": {
+            "type": "number",
+            "title": "Load"
+          },
+          "utilisation": {
+            "type": "number",
+            "title": "Utilisation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vehicle_id",
+          "duration",
+          "waiting",
+          "load",
+          "utilisation"
+        ],
+        "title": "RouteSummary",
+        "description": "`duration` runs from leaving the depot to returning. `waiting` is time before windows open.\n\n`utilisation` is the share of the vehicle's capacity that is used."
       },
       "ScenarioDetail": {
         "properties": {

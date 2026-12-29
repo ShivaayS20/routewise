@@ -14,6 +14,7 @@ export type ExportFormat = Schemas["ExportFormat"];
 export type DemandForecast = Schemas["DemandForecast"];
 export type RoadMap = Schemas["StreetMap"];
 export type Route = Schemas["Route"];
+export type RouteSummary = Schemas["RouteSummary"];
 export type UnservedOrder = Schemas["UnservedOrder"];
 export type PlanStatus = Schemas["PlanStatus"];
 export type UnservedReason = Schemas["UnservedReason"];

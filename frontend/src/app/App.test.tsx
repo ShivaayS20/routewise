@@ -74,6 +74,7 @@ const run: PlanRun = {
   search: null,
   runtime_seconds: 0.002,
   load: { served_demand: 4, unserved_demand: 9, utilisation: 0.5 },
+  route_summaries: [{ vehicle_id: "V1", duration: 18, waiting: 4, load: 4, utilisation: 0.5 }],
   route_paths: null,
 };
 
@@ -133,7 +134,7 @@ it("loads the first scenario and shows a real plan", async () => {
   expect(screen.getByRole("status")).toHaveTextContent("Loading scenarios");
   expect(await screen.findByRole("heading", { name: "Two orders" })).toBeInTheDocument();
   expect(screen.getByText("Demonstration data")).toBeInTheDocument();
-  expect(screen.queryByRole("heading", { name: "Plan" })).not.toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "No plan yet" })).toBeInTheDocument();
 
   await runPlanning();
 
@@ -144,16 +145,27 @@ it("loads the first scenario and shows a real plan", async () => {
   expect(metrics).toHaveTextContent("Total distance12 units");
   expect(metrics).toHaveTextContent("Total route time18 min");
 
-  const cells = within(screen.getByRole("table")).getAllByRole("cell");
+  expect(screen.getByRole("row", { name: /^V1/ })).toHaveTextContent(
+    "V114 (50% full)12 units18 min",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "V1" }));
+  expect(screen.getByLabelText("Route summary")).toHaveTextContent("Waiting4 minLoad4 of 8");
+  const stops = screen.getByRole("table", { name: "Stops of vehicle V1" });
+  const cells = within(stops).getAllByRole("cell");
   expect(cells.map((cell) => cell.textContent)).toEqual([
     "1",
     "A",
     "08:06",
     "08:10",
     "08:12",
-    "4 of 8",
+    "4",
+    "4",
   ]);
   expect(screen.getByText(/Demand is larger than any vehicle can carry/)).toHaveTextContent("B");
+
+  // Choosing the vehicle again closes its details.
+  await userEvent.click(screen.getByRole("button", { name: "V1" }));
+  expect(screen.queryByLabelText("Route summary")).not.toBeInTheDocument();
 
   const [, init] = fetchMock.mock.calls.find(([url]) => url === "/api/plans") ?? [];
   expect(JSON.parse(init?.body as string)).toEqual({
@@ -161,7 +173,101 @@ it("loads the first scenario and shows a real plan", async () => {
     algorithm: "nearest_feasible",
     objective_mode: "operational_distance",
     demand: "planned",
+    vehicle_ids: ["V1"],
   });
+});
+
+/** Leaflet needs the position of a click, which simulated clicks leave out. */
+const clickOnMap = (element: Element | null) =>
+  userEvent.pointer({
+    target: element as Element,
+    coords: { clientX: 5, clientY: 5 },
+    keys: "[MouseLeft]",
+  });
+
+it("explains one order before planning, when delivered and when unserved", async () => {
+  replies["/api/scenarios/two"] = json(delhi);
+  replies["/api/road-map"] = json(roadMap);
+  replies["/api/plans"] = json(job(drawnRun));
+  render(<App />);
+  const map = await screen.findByLabelText("Street map with routes");
+  await waitFor(() => {
+    expect(map.querySelectorAll(".map-order")).toHaveLength(2);
+  });
+  await clickOnMap(map.querySelector(".map-order"));
+  expect(screen.getByRole("heading", { name: "Order A" })).toBeInTheDocument();
+  expect(screen.getByLabelText("Order needs")).toHaveTextContent(
+    "Demand4Service may start08:10 to 08:40Service takes2 min",
+  );
+  expect(screen.getByText(/Run planning to see which vehicle/)).toBeInTheDocument();
+
+  await runPlanning();
+  await screen.findByLabelText("Plan summary");
+  expect(screen.queryByRole("heading", { name: "Order A" })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "V1" }));
+  await userEvent.click(screen.getByRole("button", { name: "A" }));
+  expect(screen.getByText("Vehicle V1, stop 1 of 1")).toBeInTheDocument();
+  expect(screen.getByLabelText("Planned delivery")).toHaveTextContent(
+    "Arrives08:06Service starts08:10Leaves08:12Load used so far4",
+  );
+  expect(map.querySelector(".map-selected")).toHaveTextContent("1");
+
+  await userEvent.click(screen.getByRole("button", { name: "B" }));
+  expect(screen.getByRole("heading", { name: "Order B" })).toBeInTheDocument();
+  expect(screen.getByText(/^Not served: Demand is larger/)).toBeInTheDocument();
+  expect(map.querySelector(".map-selected")).toHaveTextContent("!");
+  await userEvent.click(screen.getByRole("button", { name: "Close order" }));
+  expect(screen.queryByRole("heading", { name: "Order B" })).not.toBeInTheDocument();
+});
+
+it("selects a vehicle from the map, and hides and shows its route", async () => {
+  replies["/api/scenarios/two"] = json(delhi);
+  replies["/api/road-map"] = json(roadMap);
+  replies["/api/plans"] = json(job(drawnRun));
+  render(<App />);
+  await runPlanning();
+  const map = await screen.findByLabelText("Street map with routes");
+  await waitFor(() => {
+    expect(texts(map, ".map-stop")).toEqual(["1"]);
+  });
+  const box = await screen.findByRole("checkbox", { name: "Show V1 on the map" });
+  await userEvent.click(box);
+  expect(map.querySelectorAll(".map-route, .map-stop")).toHaveLength(0);
+  expect(texts(map, ".map-unserved")).toEqual(["!"]);
+  await userEvent.click(box);
+  expect(screen.getByRole("button", { name: "Fit to routes" })).toBeEnabled();
+
+  await clickOnMap(map.querySelector(".map-stop"));
+  expect(screen.getByRole("button", { name: "V1" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("heading", { name: "Order A" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Fit to V1" }));
+});
+
+it("plans with only the ticked vehicles, and resets every choice", async () => {
+  const [van] = scenario.vehicles;
+  replies["/api/scenarios/two"] = json({
+    ...scenario,
+    vehicles: [van, { ...van, id: "V2" }],
+  });
+  render(<App />);
+  await userEvent.click(await screen.findByRole("checkbox", { name: "V2" }));
+  expect(screen.getByRole("group", { name: "Vehicles available: 1 of 2" })).toBeInTheDocument();
+  expect(screen.getByLabelText("Scenario summary")).toHaveTextContent("Vehicles1");
+  expect(screen.getByLabelText("Scenario summary")).toHaveTextContent("Fleet capacity8");
+  await userEvent.selectOptions(screen.getByLabelText("Method"), "clarke_wright");
+  await runPlanning();
+  expect(await screen.findByLabelText("Plan summary")).toHaveTextContent("Vehicles used1 of 1");
+  expect(sent("/api/plans")).toMatchObject([{ vehicle_ids: ["V1"] }]);
+
+  await userEvent.click(screen.getByRole("checkbox", { name: "V1" }));
+  expect(screen.getByRole("button", { name: "Run planning" })).toBeDisabled();
+  expect(screen.getByText(/Choose at least one vehicle/)).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("button", { name: "Reset" }));
+  expect(screen.getByRole("group", { name: "Vehicles available: 2 of 2" })).toBeInTheDocument();
+  expect(screen.getByLabelText("Method")).toHaveValue("nearest_feasible");
+  expect(screen.getByRole("heading", { name: "No plan yet" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Run planning" })).toBeEnabled();
 });
 
 const delhi: Scenario = {
@@ -464,7 +570,11 @@ it("says so when there are no scenarios", async () => {
 
 it("reports a plan without any routes", async () => {
   replies["/api/plans"] = json(
-    job({ ...run, plan: { ...run.plan, status: "no_feasible_solution", routes: [] } }),
+    job({
+      ...run,
+      route_summaries: [],
+      plan: { ...run.plan, status: "no_feasible_solution", routes: [] },
+    }),
   );
   render(<App />);
   await runPlanning();

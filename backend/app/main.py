@@ -1,17 +1,17 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.gzip import GZipMiddleware
-from pydantic import BaseModel, ConfigDict, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from app.benchmarks.report import MethodSummary, load_saved_results, summarise
 from app.domain.models import ObjectiveMode, Scenario
-from app.domain.objective import LoadSummary, measure_load
+from app.domain.objective import LoadSummary, RouteSummary, measure_load, summarise_routes
 from app.export import plan_csv
 from app.forecasting.planning import (
     DemandForecast,
@@ -51,12 +51,15 @@ class Demand(StrEnum):
 
 
 class PlanRequest(BaseModel):
+    """`vehicle_ids` are the vehicles that may be used. Null means the whole fleet."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     scenario_id: str
     algorithm: Algorithm = Algorithm.NEAREST_FEASIBLE
     objective_mode: ObjectiveMode = ObjectiveMode.OPERATIONAL_DISTANCE
     demand: Demand = Demand.PLANNED
+    vehicle_ids: tuple[str, ...] | None = Field(default=None, min_length=1)
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +74,7 @@ class PlanResult(PlanRun):
     """`route_paths` is null for scenarios that are not on real roads."""
 
     load: LoadSummary
+    route_summaries: tuple[RouteSummary, ...]
     route_paths: tuple[RoutePath, ...] | None
 
 
@@ -148,7 +152,10 @@ def create_app(scenario_dir: Path = SCENARIO_DIR, road_map_path: Path = ROAD_MAP
     def scenario_for(request: PlanRequest) -> Scenario:
         scenario = scenarios[request.scenario_id]
         if request.demand is Demand.FORECAST:
-            return with_forecast(scenario, forecasts[scenario.id])
+            scenario = with_forecast(scenario, forecasts[scenario.id])
+        if request.vehicle_ids is not None:
+            chosen = tuple(v for v in scenario.vehicles if v.id in request.vehicle_ids)
+            scenario = replace(scenario, vehicles=chosen)
         return scenario
 
     def make_plan(request: PlanRequest, report: Report) -> PlanResult:
@@ -164,6 +171,7 @@ def create_app(scenario_dir: Path = SCENARIO_DIR, road_map_path: Path = ROAD_MAP
             run.search,
             run.runtime_seconds,
             load=measure_load(scenario, run.plan),
+            route_summaries=summarise_routes(scenario, run.plan),
             route_paths=trace_routes(scenario, run.plan, travel, road_map)
             if isinstance(travel, RoadCosts)
             else None,
@@ -240,6 +248,10 @@ def create_app(scenario_dir: Path = SCENARIO_DIR, road_map_path: Path = ROAD_MAP
         scenario = find_scenario(request.scenario_id)
         if request.demand is Demand.FORECAST and scenario.id not in forecasts:
             raise HTTPException(409, f"{scenario.name} has no demand history to forecast from.")
+        known = {vehicle.id for vehicle in scenario.vehicles}
+        for vehicle_id in request.vehicle_ids or ():
+            if vehicle_id not in known:
+                raise HTTPException(422, f"{scenario.name} has no vehicle '{vehicle_id}'.")
         try:
             return describe(runner.submit(request))
         except TooManyJobsError:
@@ -264,14 +276,14 @@ def create_app(scenario_dir: Path = SCENARIO_DIR, road_map_path: Path = ROAD_MAP
         same = first.request.demand is second.request.demand and _unserved(
             first_result
         ) == _unserved(second_result)
+        # The first plan's own vehicles, carrying the second plan's demand.
+        expected = first.request.model_copy(update={"demand": second.request.demand})
         before, after = first_result.objective, second_result.objective
         return PlanComparison(
             same_deliveries=same,
             distance_change=_change(before.distance, after.distance) if same else None,
             duration_change=_change(before.duration, after.duration) if same else None,
-            overloaded_vehicles=overloaded_vehicles(
-                scenario_for(second.request), first_result.plan
-            ),
+            overloaded_vehicles=overloaded_vehicles(scenario_for(expected), first_result.plan),
         )
 
     @app.get(

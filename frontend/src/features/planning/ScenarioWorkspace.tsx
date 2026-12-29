@@ -1,15 +1,19 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Choice } from "../../components/Choice";
 import { Metrics } from "../../components/Metrics";
 import { RequestStatus } from "../../components/RequestStatus";
-import { comparePlans, type FinishedPlan, getScenario, runPlan } from "../../lib/api";
+import { comparePlans, getScenario, runPlan } from "../../lib/api";
 import { formatNumber } from "../../lib/format";
 import { useRequest } from "../../lib/useRequest";
-import type { Algorithm, ObjectiveMode, Scenario } from "../../types";
+import type { Algorithm, DemandForecast, ObjectiveMode, Scenario } from "../../types";
 import { type DemandComparison, DemandEffect } from "./DemandEffect";
-import { type DemandSource, demandOptions, GOALS, METHODS } from "./options";
-import { PlanResult } from "./PlanResult";
+import { FleetChoice } from "./FleetChoice";
+import { type DemandSource, demandOptions, GOALS, METHODS, type PlannedResult } from "./options";
+import { OrderDetail } from "./OrderDetail";
+import { PlanSummary } from "./PlanSummary";
 import { RouteMap } from "./RouteMap";
+import { Routes } from "./Routes";
+import { NOTHING } from "./selection";
 
 export function ScenarioWorkspace({ scenarioId }: { scenarioId: string }) {
   const loadScenario = useCallback(
@@ -27,114 +31,205 @@ export function ScenarioWorkspace({ scenarioId }: { scenarioId: string }) {
   return <Planner scenario={state.data} />;
 }
 
-/** The plan on screen. `comparison` is set when it was made for forecast demand. */
-interface Result extends FinishedPlan {
+/** `comparison` is set when the plan was made for forecast demand. */
+interface Result extends PlannedResult {
   comparison: DemandComparison | null;
 }
 
+const DEFAULT_METHOD: Algorithm = "nearest_feasible";
+const DEFAULT_GOAL: ObjectiveMode = "operational_distance";
+const NONE: ReadonlySet<string> = new Set();
+
+function toggled(ids: ReadonlySet<string>, id: string): ReadonlySet<string> {
+  const next = new Set(ids);
+  if (!next.delete(id)) next.add(id);
+  return next;
+}
+
+function withForecast(scenario: Scenario, forecast: DemandForecast): Scenario {
+  const orders = scenario.orders.map((order) => ({
+    ...order,
+    demand: forecast.order_demand[order.id] ?? order.demand,
+  }));
+  return { ...scenario, orders };
+}
+
 function Planner({ scenario }: { scenario: Scenario }) {
-  const [algorithm, setAlgorithm] = useState<Algorithm>("nearest_feasible");
-  const [goal, setGoal] = useState<ObjectiveMode>("operational_distance");
+  const [algorithm, setAlgorithm] = useState(DEFAULT_METHOD);
+  const [goal, setGoal] = useState(DEFAULT_GOAL);
   const [demand, setDemand] = useState<DemandSource>("planned");
+  const [excluded, setExcluded] = useState(NONE);
+  const [selection, setSelection] = useState(NOTHING);
+  const [hidden, setHidden] = useState(NONE);
   const { forecast } = scenario;
-  const totalDemand =
-    forecast && demand === "forecast"
-      ? total(forecast.zones, "forecast")
-      : total(scenario.orders, "demand");
+  const chosen = useMemo(
+    () => (forecast && demand === "forecast" ? withForecast(scenario, forecast) : scenario),
+    [scenario, forecast, demand],
+  );
+
   const runPlanner = useCallback(
     async (signal: AbortSignal, onProgress: (progress: number) => void): Promise<Result> => {
-      const request = { scenario_id: scenario.id, algorithm, objective_mode: goal };
+      const fleet = scenario.vehicles.map(({ id }) => id).filter((id) => !excluded.has(id));
+      const request = {
+        scenario_id: scenario.id,
+        algorithm,
+        objective_mode: goal,
+        vehicle_ids: fleet,
+      };
+      const planned = { scenario: chosen, fleetSize: fleet.length };
       if (demand === "planned") {
         const plan = await runPlan({ ...request, demand }, signal, onProgress);
-        return { ...plan, comparison: null };
+        return { ...plan, ...planned, comparison: null };
       }
-      const planned = await runPlan({ ...request, demand: "planned" }, signal, (progress) => {
+      const before = await runPlan({ ...request, demand: "planned" }, signal, (progress) => {
         onProgress(progress / 2);
       });
       const expected = await runPlan({ ...request, demand }, signal, (progress) => {
         onProgress(0.5 + progress / 2);
       });
-      const { overloaded_vehicles } = await comparePlans(planned.id, expected.id, signal);
+      const { overloaded_vehicles } = await comparePlans(before.id, expected.id, signal);
       return {
         ...expected,
+        ...planned,
         comparison: {
-          planned: planned.run,
+          planned: before.run,
           forecast: expected.run,
           overloaded: overloaded_vehicles,
         },
       };
     },
-    [scenario.id, algorithm, goal, demand],
+    [scenario, chosen, algorithm, goal, demand, excluded],
   );
   const { state, start, cancel } = useRequest(runPlanner);
+  const result = state.status === "ready" ? state.data : null;
+  // The plan on screen keeps its own demand when the choices change.
+  const shown = result?.scenario ?? chosen;
+  const available = scenario.vehicles.filter(({ id }) => !excluded.has(id));
+  const onMap = scenario.coordinate_system === "geographic";
+
+  const clearView = () => {
+    setSelection(NOTHING);
+    setHidden(NONE);
+  };
+  const run = () => {
+    clearView();
+    start();
+  };
+  const reset = () => {
+    cancel();
+    clearView();
+    setAlgorithm(DEFAULT_METHOD);
+    setGoal(DEFAULT_GOAL);
+    setDemand("planned");
+    setExcluded(NONE);
+  };
 
   return (
-    <>
-      <section aria-labelledby="scenario-name">
-        <div className="title-row">
-          <h2 id="scenario-name">{scenario.name}</h2>
-          {scenario.is_demonstration_data && <span className="badge">Demonstration data</span>}
-        </div>
+    <div className="workspace">
+      <section className="setup" aria-labelledby="scenario-name">
+        <h2 id="scenario-name">{scenario.name}</h2>
+        {scenario.is_demonstration_data && <span className="badge">Demonstration data</span>}
         <p>{scenario.description}</p>
         <Metrics
           label="Scenario summary"
           items={[
             { name: "Orders", value: String(scenario.orders.length) },
-            { name: "Vehicles", value: String(scenario.vehicles.length) },
-            { name: "Total demand", value: formatNumber(totalDemand) },
-            { name: "Fleet capacity", value: formatNumber(total(scenario.vehicles, "capacity")) },
+            { name: "Vehicles", value: String(available.length) },
+            { name: "Total demand", value: formatNumber(total(chosen.orders, "demand")) },
+            { name: "Fleet capacity", value: formatNumber(total(available, "capacity")) },
           ]}
         />
-        {scenario.coordinate_system === "geographic" && <RoadDataNote />}
-        <div className="choices">
-          <Choice label="Method" options={METHODS} value={algorithm} onChange={setAlgorithm} />
-          <Choice label="Goal" options={GOALS} value={goal} onChange={setGoal} />
-          {forecast && (
-            <Choice
-              label="Demand"
-              options={demandOptions(forecast)}
-              value={demand}
-              onChange={setDemand}
-            />
-          )}
-        </div>
-        <button
-          type="button"
-          className="primary"
-          onClick={start}
-          disabled={state.status === "loading"}
-        >
-          Run planning
-        </button>
-      </section>
-      {(state.status === "loading" || state.status === "error") && (
-        <RequestStatus state={state} loadingText="Planning routes…" onRetry={start} />
-      )}
-      {state.status === "loading" && (
-        <div className="progress">
-          {/* Without a value the bar shows that work goes on, but not how much is left. */}
-          <progress aria-label="Planning progress" value={state.progress || undefined} />
-          <button type="button" onClick={cancel}>
-            Cancel
+        <div className="actions">
+          <button
+            type="button"
+            className="primary"
+            onClick={run}
+            disabled={state.status === "loading" || available.length === 0}
+          >
+            Run planning
+          </button>
+          <button type="button" onClick={reset}>
+            Reset
           </button>
         </div>
-      )}
-      {scenario.coordinate_system === "geographic" && (
-        <RouteMap scenario={scenario} run={state.status === "ready" ? state.data.run : null} />
-      )}
-      {state.status === "ready" && (
-        <>
-          {forecast && state.data.comparison && (
-            <DemandEffect
-              scenario={scenario}
-              forecast={forecast}
-              comparison={state.data.comparison}
-            />
-          )}
-          <PlanResult scenario={scenario} plan={state.data} />
-        </>
-      )}
-    </>
+        <Choice label="Method" options={METHODS} value={algorithm} onChange={setAlgorithm} />
+        <Choice label="Goal" options={GOALS} value={goal} onChange={setGoal} />
+        {forecast && (
+          <Choice
+            label="Demand"
+            options={demandOptions(forecast)}
+            value={demand}
+            onChange={setDemand}
+          />
+        )}
+        <FleetChoice
+          vehicles={scenario.vehicles}
+          excluded={excluded}
+          onToggle={(id) => {
+            setExcluded(toggled(excluded, id));
+          }}
+        />
+        {onMap && <RoadDataNote />}
+      </section>
+      <div className="results">
+        {state.status === "idle" && (
+          <section aria-labelledby="plan-heading">
+            <h2 id="plan-heading">No plan yet</h2>
+            <p>
+              Press <strong>Run planning</strong> to give each order to a vehicle and put the stops
+              in order.
+            </p>
+          </section>
+        )}
+        {(state.status === "loading" || state.status === "error") && (
+          <RequestStatus state={state} loadingText="Planning routes…" onRetry={run} />
+        )}
+        {state.status === "loading" && (
+          <div className="progress">
+            {/* Without a value the bar shows that work goes on, but not how much is left. */}
+            <progress aria-label="Planning progress" value={state.progress || undefined} />
+            <button type="button" onClick={cancel}>
+              Cancel
+            </button>
+          </div>
+        )}
+        {result && <PlanSummary result={result} onSelect={setSelection} />}
+        {onMap && (
+          <RouteMap
+            scenario={shown}
+            run={result?.run ?? null}
+            selection={selection}
+            onSelect={setSelection}
+            hidden={hidden}
+          />
+        )}
+        {selection.orderId !== null && (
+          <OrderDetail
+            scenario={shown}
+            run={result?.run ?? null}
+            orderId={selection.orderId}
+            onClose={() => {
+              setSelection({ ...selection, orderId: null });
+            }}
+          />
+        )}
+        {result && (
+          <Routes
+            scenario={shown}
+            run={result.run}
+            selection={selection}
+            onSelect={setSelection}
+            hidden={hidden}
+            onToggle={(id) => {
+              setHidden(toggled(hidden, id));
+            }}
+          />
+        )}
+        {forecast && result?.comparison && (
+          <DemandEffect scenario={scenario} forecast={forecast} comparison={result.comparison} />
+        )}
+      </div>
+    </div>
   );
 }
 

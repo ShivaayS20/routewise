@@ -1,5 +1,18 @@
 import { formatDate, formatPercent } from "../../lib/format";
-import type { Algorithm, DemandForecast, ObjectiveMode, Scenario } from "../../types";
+import type { FinishedPlan } from "../../lib/api";
+import type {
+  Algorithm,
+  DemandForecast,
+  ObjectiveMode,
+  Scenario,
+  UnservedReason,
+} from "../../types";
+
+/** A finished plan. `scenario` has the demand that was planned for, and the whole fleet. */
+export interface PlannedResult extends FinishedPlan {
+  scenario: Scenario;
+  fleetSize: number;
+}
 
 interface Option<T> {
   value: T;
@@ -72,6 +85,15 @@ export function demandOptions(forecast: DemandForecast): readonly Option<DemandS
 export function methodLabel(algorithm: string): string {
   return METHODS.find(({ value }) => value === algorithm)?.label ?? algorithm;
 }
+
+export const REASON_LABELS: Record<UnservedReason, string> = {
+  capacity: "Demand is larger than any vehicle can carry",
+  time_window: "No vehicle can arrive before the time window closes",
+  shift: "No vehicle can serve it and return before its shift ends",
+  unreachable: "No road path connects it to the depot",
+  invalid_coordinate: "Its location is not near any road on the map",
+  no_feasible_insertion: "No room was left in the planned routes",
+};
 
 // All are dark enough for white numbers.
 const VEHICLE_COLOURS = [

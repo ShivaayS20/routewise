@@ -400,3 +400,27 @@ both files listed the same stops as the page, and cancelling stopped the run on 
 fail. The benchmark list is not shown in the app yet.
 
 **Next (Day 17):** the full planning workspace, including choosing vehicles.
+
+## Day 17: planning workspace
+
+**Done**
+
+- Two-column workspace with the plan summary, map, order details and vehicle table together.
+- Planning with only the chosen vehicles, and a Reset button for every choice.
+- Vehicles and stops can be selected from the tables or the map; routes can be hidden or fitted.
+- Order details before planning, when delivered and when unserved.
+- Route time, waiting and load for each vehicle, calculated by the planner.
+- Clear screens before planning, while it runs, when it fails and when nothing can be planned.
+
+**Evidence:** 380 backend and 28 frontend tests pass; formatting, lint and type checks are clean. All
+three scenarios were tried in the browser at laptop size, and the page does not scroll sideways on a
+phone.
+
+**Result:** without two of its eight vans, full improvement serves 50 of the 60 Delhi orders and
+lists the other ten.
+
+**Authored lines:** backend 4641, frontend 1816, tests 3832 (backend 3206, frontend 626).
+
+**Known defects:** none. On a phone the plan appears below the choices, so it needs scrolling.
+
+**Next (Day 18):** comparing methods, advanced settings, and an offline check.

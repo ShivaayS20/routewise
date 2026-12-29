@@ -10,9 +10,9 @@
 }
 
 body {
-  max-width: 60rem;
+  max-width: 90rem;
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: 1rem 1.5rem;
 }
 
 h1,
@@ -23,7 +23,19 @@ p {
 }
 
 header {
-  margin-bottom: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.25rem;
 }
 
 section {
@@ -106,17 +118,6 @@ dt {
   margin-bottom: 1.25rem;
 }
 
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 2rem;
-  margin-bottom: 1.25rem;
-}
-
-.choice {
-  flex: 1 1 18rem;
-}
-
 .choice label {
   display: block;
   margin-bottom: 0.25rem;
@@ -181,7 +182,7 @@ td {
 }
 
 .map {
-  height: 32rem;
+  height: 30rem;
   background: #fbfbf9;
   border: 1px solid var(--line);
   border-radius: 0.35rem;
@@ -268,4 +269,111 @@ td {
 
 .downloads a {
   margin-left: 0.75rem;
+}
+
+.workspace {
+  display: grid;
+  gap: 0 1.25rem;
+  align-items: start;
+}
+
+/* Grid children may otherwise grow past the screen to fit a wide table. */
+.workspace > * {
+  min-width: 0;
+}
+
+@media (min-width: 60rem) {
+  .workspace {
+    grid-template-columns: 20rem 1fr;
+  }
+}
+
+.setup .metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.choice,
+.fleet {
+  margin-top: 1rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.actions .primary {
+  flex: 1;
+}
+
+.fleet {
+  padding: 0;
+  margin-inline: 0;
+  border: 0;
+}
+
+.fleet legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.fleet-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.title-row {
+  margin-bottom: 0.5rem;
+}
+
+.title-row button {
+  margin-left: auto;
+}
+
+.setup .badge {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+}
+
+.vehicle {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-weight: 600;
+}
+
+.vehicle[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+button.link {
+  padding: 0;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+}
+
+tr.selected {
+  background: #e6f0f7;
+}
+
+.route-detail {
+  margin-top: 1.5rem;
+}
+
+.checked::before {
+  content: "✓ ";
+  font-weight: 700;
+  color: #15803d;
+}
+
+.map-selected {
+  outline: 3px solid #e08a00;
+  outline-offset: 1px;
 }
