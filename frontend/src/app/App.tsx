@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { RequestStatus } from "../components/RequestStatus";
+import { BenchmarkPanel } from "../features/benchmarks/BenchmarkPanel";
 import { ScenarioWorkspace } from "../features/planning/ScenarioWorkspace";
 import { listScenarios } from "../lib/api";
 import { useRequest } from "../lib/useRequest";
@@ -42,6 +43,7 @@ export function App() {
               </select>
             </label>
             <ScenarioWorkspace key={scenarioId} scenarioId={scenarioId} />
+            <BenchmarkPanel />
           </>
         )}
       </main>

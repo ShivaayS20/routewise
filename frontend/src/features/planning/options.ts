@@ -4,12 +4,15 @@ import type {
   Algorithm,
   DemandForecast,
   ObjectiveMode,
+  PlanRequest,
+  PlanStatus,
   Scenario,
   UnservedReason,
 } from "../../types";
 
 /** A finished plan. `scenario` has the demand that was planned for, and the whole fleet. */
 export interface PlannedResult extends FinishedPlan {
+  request: PlanRequest;
   scenario: Scenario;
   fleetSize: number;
 }
@@ -85,6 +88,40 @@ export function demandOptions(forecast: DemandForecast): readonly Option<DemandS
 export function methodLabel(algorithm: string): string {
   return METHODS.find(({ value }) => value === algorithm)?.label ?? algorithm;
 }
+
+export const BASELINE: Algorithm = "nearest_feasible";
+
+/** Names a plan by the choices it was made with. */
+export function planLabel({ request, fleetSize }: PlannedResult): string {
+  const goal = GOALS.find(({ value }) => value === request.objective_mode)?.label ?? "";
+  return [
+    methodLabel(request.algorithm),
+    goal.toLowerCase(),
+    request.demand === "forecast" ? "forecast demand" : "planned orders",
+    fleetSize === 1 ? "1 vehicle" : `${fleetSize} vehicles`,
+  ].join(", ");
+}
+
+export type SearchOptions = PlanRequest["search"];
+
+// The same defaults and limits as the API, which checks them again.
+export const DEFAULT_SEARCH: SearchOptions = { seed: 1, rounds: 1500 };
+export const ROUNDS_LIMITS = { min: 100, max: 5000 };
+export const SEED_LIMITS = { min: 0, max: 999_999 };
+
+export function isValidSearch({ seed, rounds }: SearchOptions): boolean {
+  const within = (value: number, { min, max }: { min: number; max: number }) =>
+    Number.isInteger(value) && value >= min && value <= max;
+  return within(seed, SEED_LIMITS) && within(rounds, ROUNDS_LIMITS);
+}
+
+export const STATUS_LABELS: Record<PlanStatus, string> = {
+  optimal: "Proven optimal",
+  feasible: "Feasible",
+  best_known: "Matches best known",
+  time_limit_reached: "Feasible, time limit reached",
+  no_feasible_solution: "No feasible solution",
+};
 
 export const REASON_LABELS: Record<UnservedReason, string> = {
   capacity: "Demand is larger than any vehicle can carry",

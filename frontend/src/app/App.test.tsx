@@ -75,6 +75,15 @@ const run: PlanRun = {
   runtime_seconds: 0.002,
   load: { served_demand: 4, unserved_demand: 9, utilisation: 0.5 },
   route_summaries: [{ vehicle_id: "V1", duration: 18, waiting: 4, load: 4, utilisation: 0.5 }],
+  unserved_details: [
+    {
+      order_id: "B",
+      largest_capacity: 8,
+      latest_shift_end: 60,
+      earliest_arrival: 8,
+      earliest_return: 18,
+    },
+  ],
   route_paths: null,
 };
 
@@ -86,6 +95,7 @@ const job = (result: PlanRun | null, changes: Partial<PlanJob> = {}): PlanJob =>
     algorithm: "nearest_feasible",
     objective_mode: "operational_distance",
     demand: "planned",
+    search: { seed: 1, rounds: 1500 },
   },
   status: "finished",
   progress: 1,
@@ -123,7 +133,9 @@ beforeEach(() => {
 const sent = (path: string) =>
   fetchMock.mock.calls
     .filter(([url]) => url === path)
-    .map(([, init]) => JSON.parse(init?.body as string) as Record<string, unknown>);
+    .map(
+      ([, init]) => JSON.parse((init?.body as string | null) ?? "{}") as Record<string, unknown>,
+    );
 
 const runPlanning = async () => {
   await userEvent.click(await screen.findByRole("button", { name: "Run planning" }));
@@ -174,7 +186,164 @@ it("loads the first scenario and shows a real plan", async () => {
     objective_mode: "operational_distance",
     demand: "planned",
     vehicle_ids: ["V1"],
+    search: { seed: 1, rounds: 1500 },
   });
+});
+
+it("compares a plan with the baseline and with earlier plans", async () => {
+  const better: PlanRun = {
+    ...run,
+    plan: { ...run.plan, algorithm: "clarke_wright" },
+    objective: { ...run.objective, distance: 9 },
+  };
+  const jobs = [job(run), job(better, { id: "p2" }), job(run, { id: "p3" })];
+  replies["/api/plans"] = () => Response.json(jobs.shift());
+  replies["/api/plans/compare"] = json({
+    same_deliveries: true,
+    distance_change: -0.25,
+    duration_change: 0,
+    overloaded_vehicles: [],
+  });
+  render(<App />);
+  await runPlanning();
+  expect(await screen.findByText(/Run another method, and you can compare/)).toBeInTheDocument();
+
+  await userEvent.selectOptions(screen.getByLabelText("Method"), "clarke_wright");
+  await runPlanning();
+  const other = await screen.findByLabelText("Compare this plan with");
+  expect(
+    within(other)
+      .getAllByRole("option")
+      .map((option) => option.textContent),
+  ).toEqual([
+    "The baseline, with the same choices",
+    "Plan 1: Baseline: nearest order first, shortest distance, planned orders, 1 vehicle",
+  ]);
+  await userEvent.click(screen.getByRole("button", { name: "Compare" }));
+  const table = await screen.findByRole("table", { name: "Results of both plans" });
+  expect(within(table).getByRole("row", { name: /^Total distance/ })).toHaveTextContent(
+    "Total distance12 units9 units25% less",
+  );
+  expect(within(table).getByRole("row", { name: /^Total route/ })).toHaveTextContent(
+    "about the same",
+  );
+  expect(sent("/api/plans").at(-1)).toMatchObject({ algorithm: "nearest_feasible" });
+
+  // An earlier plan is not made again.
+  await userEvent.selectOptions(other, "p1");
+  await userEvent.click(screen.getByRole("button", { name: "Compare" }));
+  await waitFor(() => {
+    expect(sent("/api/plans/compare")).toEqual([
+      { first_id: "p3", second_id: "p2" },
+      { first_id: "p1", second_id: "p2" },
+    ]);
+  });
+  expect(sent("/api/plans")).toHaveLength(3);
+});
+
+it("explains why no change is shown for different deliveries", async () => {
+  replies["/api/plans"] = json(job({ ...run, plan: { ...run.plan, algorithm: "clarke_wright" } }));
+  replies["/api/plans/compare"] = json({
+    same_deliveries: false,
+    distance_change: null,
+    duration_change: null,
+    overloaded_vehicles: [],
+  });
+  render(<App />);
+  await userEvent.selectOptions(await screen.findByLabelText("Method"), "clarke_wright");
+  await runPlanning();
+  await userEvent.click(await screen.findByRole("button", { name: "Compare" }));
+  expect(await screen.findByText(/deliver different orders or amounts/)).toBeInTheDocument();
+});
+
+it("offers search settings only where they matter, and checks them", async () => {
+  render(<App />);
+  const method = await screen.findByLabelText("Method");
+  expect(screen.queryByText("Advanced settings")).not.toBeInTheDocument();
+  await userEvent.selectOptions(method, "adaptive_search");
+  await userEvent.click(screen.getByText("Advanced settings"));
+  const rounds = screen.getByLabelText("Search rounds");
+  await userEvent.clear(rounds);
+  await userEvent.type(rounds, "50");
+  expect(rounds).toBeInvalid();
+  expect(rounds).toHaveAccessibleDescription("Enter a whole number from 100 to 5000.");
+  expect(screen.getByRole("button", { name: "Run planning" })).toBeDisabled();
+  await userEvent.type(rounds, "0");
+  await userEvent.clear(screen.getByLabelText("Random seed"));
+  await userEvent.type(screen.getByLabelText("Random seed"), "7");
+  await runPlanning();
+  await screen.findByLabelText("Plan summary");
+  expect(sent("/api/plans")).toMatchObject([{ search: { seed: 7, rounds: 500 } }]);
+});
+
+it("shows what each step changed", async () => {
+  const step = { operators: [], runtime_seconds: 0.002, before: null };
+  replies["/api/plans"] = json(
+    job({
+      ...run,
+      steps: [
+        { ...step, name: "clarke_wright", after: { ...run.objective, distance: 14 }, moves: null },
+        {
+          ...step,
+          name: "two_opt",
+          after: run.objective,
+          moves: { attempted: 30, accepted: 2 },
+        },
+      ],
+    }),
+  );
+  render(<App />);
+  await runPlanning();
+  await userEvent.click(await screen.findByText("How this plan was made"));
+  const table = screen.getByRole("table", { name: "The plan after each step" });
+  expect(within(table).getByRole("row", { name: /^2. Reverse/ })).toHaveTextContent(
+    "2. Reverse parts of routes112 units18 min2 of 30 tried2 ms",
+  );
+});
+
+it("loads the benchmark results when they are opened", async () => {
+  replies["/api/benchmarks"] = json({
+    description: "serve everyone first.",
+    methods: [
+      {
+        method: "OR-Tools, 30 s",
+        instances: 1,
+        fully_served_instances: 1,
+        customers: 100,
+        served_customers: 100,
+        vehicles: 3,
+        distance: 608.65,
+        extra_vehicles: 0,
+        distance_gap_percent: 3,
+        distance_gap_instances: 1,
+        average_seconds: 30,
+      },
+    ],
+    instances: [
+      {
+        instance: "C204",
+        vehicles: 3,
+        distance: 671.14,
+        seconds: 29.97,
+        reference_vehicles: 3,
+        reference_distance: 608.65,
+        reference_seconds: 30,
+        best_vehicles: 3,
+        best_distance: 590.6,
+        outcome: "worse",
+      },
+    ],
+  });
+  render(<App />);
+  await screen.findByLabelText("Method");
+  expect(sent("/api/benchmarks")).toHaveLength(0);
+  await userEvent.click(screen.getByText("Benchmark results"));
+  expect(
+    await screen.findByText(/better on 0, equal on 0 and worse on 1 of 1/),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("row", { name: /^C204/ })).toHaveTextContent(
+    "C2043 / 671.1430 s3 / 608.653 / 590.60Worse",
+  );
 });
 
 /** Leaflet needs the position of a click, which simulated clicks leave out. */
@@ -214,7 +383,9 @@ it("explains one order before planning, when delivered and when unserved", async
 
   await userEvent.click(screen.getByRole("button", { name: "B" }));
   expect(screen.getByRole("heading", { name: "Order B" })).toBeInTheDocument();
-  expect(screen.getByText(/^Not served: Demand is larger/)).toBeInTheDocument();
+  expect(screen.getByText(/^Not served: Demand is larger/)).toHaveTextContent(
+    "It needs 9, and the largest vehicle carries 8.",
+  );
   expect(map.querySelector(".map-selected")).toHaveTextContent("!");
   await userEvent.click(screen.getByRole("button", { name: "Close order" }));
   expect(screen.queryByRole("heading", { name: "Order B" })).not.toBeInTheDocument();
@@ -472,18 +643,23 @@ it("plans with the chosen method and goal, and labels the result with the method
   expect(screen.getByText("Method: Clarke–Wright savings")).toBeInTheDocument();
 });
 
-it("disables the button while planning", async () => {
+it("ignores the button while planning", async () => {
   let finish: (response: Response) => void = () => undefined;
   replies["/api/plans"] = () => new Promise((resolve) => (finish = resolve));
   render(<App />);
   await runPlanning();
 
-  expect(screen.getByRole("button", { name: "Run planning" })).toBeDisabled();
+  // The button keeps the keyboard focus, but pressing it again does nothing.
+  const button = screen.getByRole("button", { name: "Run planning" });
+  expect(button).toHaveAttribute("aria-disabled", "true");
+  expect(button).toHaveFocus();
+  await userEvent.click(button);
+  expect(sent("/api/plans")).toHaveLength(1);
   expect(screen.getByRole("status")).toHaveTextContent("Planning routes");
 
   finish(Response.json(job(run)));
   expect(await screen.findByRole("heading", { name: "Plan" })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Run planning" })).toBeEnabled();
+  expect(button).toHaveAttribute("aria-disabled", "false");
 });
 
 it("follows a long run until it is finished, then offers downloads", async () => {
@@ -579,7 +755,7 @@ it("reports a plan without any routes", async () => {
   render(<App />);
   await runPlanning();
   expect(await screen.findByText("No feasible solution")).toBeInTheDocument();
-  expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  expect(screen.queryByRole("table", { name: "Vehicles" })).not.toBeInTheDocument();
 });
 
 it("clears the old plan when the scenario changes", async () => {

@@ -192,6 +192,8 @@ export interface components {
             description: string;
             /** Methods */
             methods: components["schemas"]["MethodSummary"][];
+            /** Instances */
+            instances: components["schemas"]["InstanceResult"][];
         };
         /** CompareRequest */
         CompareRequest: {
@@ -253,6 +255,31 @@ export interface components {
         Health: {
             /** Status */
             status: string;
+        };
+        /**
+         * InstanceResult
+         * @description The adaptive search against OR-Tools' longest search. `outcome` is RouteWise's.
+         */
+        InstanceResult: {
+            /** Instance */
+            instance: string;
+            /** Vehicles */
+            vehicles: number;
+            /** Distance */
+            distance: number;
+            /** Seconds */
+            seconds: number;
+            /** Reference Vehicles */
+            reference_vehicles: number;
+            /** Reference Distance */
+            reference_distance: number;
+            /** Reference Seconds */
+            reference_seconds: number;
+            /** Best Vehicles */
+            best_vehicles: number;
+            /** Best Distance */
+            best_distance: number;
+            outcome: components["schemas"]["Outcome"];
         };
         /**
          * JobStatus
@@ -367,6 +394,11 @@ export interface components {
             /** Service Duration */
             service_duration: number;
         };
+        /**
+         * Outcome
+         * @enum {string}
+         */
+        Outcome: "better" | "equal" | "worse";
         /** Plan */
         Plan: {
             /** Scenario Id */
@@ -433,6 +465,13 @@ export interface components {
             demand: components["schemas"]["Demand"];
             /** Vehicle Ids */
             vehicle_ids?: string[] | null;
+            /**
+             * @default {
+             *       "seed": 1,
+             *       "rounds": 1500
+             *     }
+             */
+            search: components["schemas"]["SearchOptions"];
         };
         /**
          * PlanResult
@@ -449,6 +488,8 @@ export interface components {
             load: components["schemas"]["LoadSummary"];
             /** Route Summaries */
             route_summaries: components["schemas"]["RouteSummary"][];
+            /** Unserved Details */
+            unserved_details: components["schemas"]["UnservedDetail"][];
             /** Route Paths */
             route_paths: components["schemas"]["RoutePath"][] | null;
         };
@@ -544,6 +585,22 @@ export interface components {
             order_count: number;
             /** Vehicle Count */
             vehicle_count: number;
+        };
+        /**
+         * SearchOptions
+         * @description What can be changed about the adaptive search. Other methods ignore it.
+         */
+        SearchOptions: {
+            /**
+             * Seed
+             * @default 1
+             */
+            seed: number;
+            /**
+             * Rounds
+             * @default 1500
+             */
+            rounds: number;
         };
         /**
          * SearchSettings
@@ -665,6 +722,24 @@ export interface components {
             ];
             /** Streets */
             streets: components["schemas"]["Street"][];
+        };
+        /**
+         * UnservedDetail
+         * @description The fleet's best figures for an unserved order, if vehicles had nothing else to deliver.
+         *
+         *     Times are null when no road path exists. `earliest_return` is null when no return path exists.
+         */
+        UnservedDetail: {
+            /** Order Id */
+            order_id: string;
+            /** Largest Capacity */
+            largest_capacity: number;
+            /** Latest Shift End */
+            latest_shift_end: number;
+            /** Earliest Arrival */
+            earliest_arrival: number | null;
+            /** Earliest Return */
+            earliest_return: number | null;
         };
         /** UnservedOrder */
         UnservedOrder: {

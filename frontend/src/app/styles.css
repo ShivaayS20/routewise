@@ -49,6 +49,7 @@ section {
 }
 
 button,
+input[type="number"],
 select {
   padding: 0.5rem 0.9rem;
   font: inherit;
@@ -68,7 +69,8 @@ button.primary {
   border-color: var(--accent);
 }
 
-button:disabled {
+button:disabled,
+button[aria-disabled="true"] {
   opacity: 0.6;
   cursor: progress;
 }
@@ -124,6 +126,7 @@ dt {
   font-weight: 600;
 }
 
+.choice input,
 .choice select {
   width: 100%;
 }
@@ -288,6 +291,15 @@ td {
   }
 }
 
+/* Otherwise the browser follows the map down when the plan appears above it. */
+.results {
+  overflow-anchor: none;
+}
+
+.results:focus {
+  outline: none;
+}
+
 .setup .metrics {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -376,4 +388,41 @@ tr.selected {
 .map-selected {
   outline: 3px solid #e08a00;
   outline-offset: 1px;
+}
+
+summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+summary h2 {
+  display: inline;
+}
+
+.advanced,
+.steps {
+  margin-top: 0.75rem;
+}
+
+.hint.invalid {
+  font-weight: 600;
+  color: #b3261e;
+}
+
+.compare-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+.compare-choice select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (min-width: 60rem) {
+  tbody th {
+    white-space: nowrap;
+  }
 }

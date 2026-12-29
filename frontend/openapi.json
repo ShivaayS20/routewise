@@ -345,12 +345,20 @@
             },
             "type": "array",
             "title": "Methods"
+          },
+          "instances": {
+            "items": {
+              "$ref": "#/components/schemas/InstanceResult"
+            },
+            "type": "array",
+            "title": "Instances"
           }
         },
         "type": "object",
         "required": [
           "description",
-          "methods"
+          "methods",
+          "instances"
         ],
         "title": "BenchmarkSummary"
       },
@@ -480,6 +488,64 @@
           "status"
         ],
         "title": "Health"
+      },
+      "InstanceResult": {
+        "properties": {
+          "instance": {
+            "type": "string",
+            "title": "Instance"
+          },
+          "vehicles": {
+            "type": "integer",
+            "title": "Vehicles"
+          },
+          "distance": {
+            "type": "number",
+            "title": "Distance"
+          },
+          "seconds": {
+            "type": "number",
+            "title": "Seconds"
+          },
+          "reference_vehicles": {
+            "type": "integer",
+            "title": "Reference Vehicles"
+          },
+          "reference_distance": {
+            "type": "number",
+            "title": "Reference Distance"
+          },
+          "reference_seconds": {
+            "type": "number",
+            "title": "Reference Seconds"
+          },
+          "best_vehicles": {
+            "type": "integer",
+            "title": "Best Vehicles"
+          },
+          "best_distance": {
+            "type": "number",
+            "title": "Best Distance"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instance",
+          "vehicles",
+          "distance",
+          "seconds",
+          "reference_vehicles",
+          "reference_distance",
+          "reference_seconds",
+          "best_vehicles",
+          "best_distance",
+          "outcome"
+        ],
+        "title": "InstanceResult",
+        "description": "The adaptive search against OR-Tools' longest search. `outcome` is RouteWise's."
       },
       "JobStatus": {
         "type": "string",
@@ -728,6 +794,15 @@
         "title": "Order",
         "description": "The window bounds service start, not arrival."
       },
+      "Outcome": {
+        "type": "string",
+        "enum": [
+          "better",
+          "equal",
+          "worse"
+        ],
+        "title": "Outcome"
+      },
       "Plan": {
         "properties": {
           "scenario_id": {
@@ -904,6 +979,13 @@
               }
             ],
             "title": "Vehicle Ids"
+          },
+          "search": {
+            "$ref": "#/components/schemas/SearchOptions",
+            "default": {
+              "seed": 1,
+              "rounds": 1500
+            }
           }
         },
         "additionalProperties": false,
@@ -953,6 +1035,13 @@
             "type": "array",
             "title": "Route Summaries"
           },
+          "unserved_details": {
+            "items": {
+              "$ref": "#/components/schemas/UnservedDetail"
+            },
+            "type": "array",
+            "title": "Unserved Details"
+          },
           "route_paths": {
             "anyOf": [
               {
@@ -977,6 +1066,7 @@
           "runtime_seconds",
           "load",
           "route_summaries",
+          "unserved_details",
           "route_paths"
         ],
         "title": "PlanResult",
@@ -1214,6 +1304,28 @@
         ],
         "title": "ScenarioSummary"
       },
+      "SearchOptions": {
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "maximum": 999999.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "default": 1
+          },
+          "rounds": {
+            "type": "integer",
+            "maximum": 5000.0,
+            "minimum": 100.0,
+            "title": "Rounds",
+            "default": 1500
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SearchOptions",
+        "description": "What can be changed about the adaptive search. Other methods ignore it."
+      },
       "SearchSettings": {
         "properties": {
           "seed": {
@@ -1440,6 +1552,54 @@
           "streets"
         ],
         "title": "StreetMap"
+      },
+      "UnservedDetail": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "largest_capacity": {
+            "type": "number",
+            "title": "Largest Capacity"
+          },
+          "latest_shift_end": {
+            "type": "number",
+            "title": "Latest Shift End"
+          },
+          "earliest_arrival": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest Arrival"
+          },
+          "earliest_return": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest Return"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "largest_capacity",
+          "latest_shift_end",
+          "earliest_arrival",
+          "earliest_return"
+        ],
+        "title": "UnservedDetail",
+        "description": "The fleet's best figures for an unserved order, if vehicles had nothing else to deliver.\n\nTimes are null when no road path exists. `earliest_return` is null when no return path exists."
       },
       "UnservedOrder": {
         "properties": {

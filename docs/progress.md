@@ -424,3 +424,33 @@ lists the other ten.
 **Known defects:** none. On a phone the plan appears below the choices, so it needs scrolling.
 
 **Next (Day 18):** comparing methods, advanced settings, and an offline check.
+
+## Day 18: comparison, explanations and polish
+
+**Done**
+
+- Side-by-side comparison with the baseline or an earlier plan, using real runs.
+- The figures behind each unserved order's reason.
+- What each step of a method changed.
+- Advanced settings for the adaptive search.
+- Benchmark results in the app, for every method and instance.
+
+**Evidence:** 388 backend and 33 frontend tests pass; formatting, lint and type checks are clean.
+
+- **Offline:** with every outside connection refused, the service planned all three scenarios with all
+  five methods and exported each plan. In the browser, the page requested nothing from another site.
+- **Accessibility:** all 467 visible texts checked meet a contrast of 4.5 to 1, every control has a
+  name, and planning can be run from the keyboard.
+- **Phone:** the page does not scroll sideways, and it moves to the plan once planning starts.
+
+**Defects found and fixed:** on a phone the page ended up below the new plan, and pressing Run
+planning lost the keyboard focus.
+
+**Result:** for the Delhi orders, the adaptive search drives 75.4 km against the baseline's 108.9 km,
+30.8% less, with the same orders and vehicles.
+
+**Authored lines:** backend 4769, frontend 2290, tests 4068 (backend 3266, frontend 802).
+
+**Known defects:** none. The offline check did not switch the computer's network off.
+
+**Next (Day 19):** end-to-end hardening, Docker and a clean install.

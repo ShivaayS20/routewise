@@ -5,8 +5,10 @@ Usage, from `backend`: python -m app.benchmarks.comparison [--report-only]
 
 import platform
 import sys
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
+from enum import StrEnum
 from hashlib import sha256
 from pathlib import Path
 
@@ -166,25 +168,35 @@ def _result(run: BenchmarkRun | OrToolsRun) -> str:
     return f"{run.objective.vehicles_used} / {run.objective.distance:.2f}"
 
 
-def _summary(
-    ours: dict[str, BenchmarkRun], theirs: dict[tuple[str, int], OrToolsRun], limit: int
-) -> str:
+class Outcome(StrEnum):
+    BETTER = "better"
+    EQUAL = "equal"
+    WORSE = "worse"
+
+
+def compare_objectives(ours: Objective, theirs: Objective) -> Outcome:
+    """Compare customers served, then vehicles, then distance to two decimals."""
+
     def key(objective: Objective) -> tuple[float, ...]:
         *counts, distance = objective.key(OBJECTIVE_MODE)
         return (*counts, round(distance, 2))
 
-    better = equal = worse = 0
+    if key(ours) == key(theirs):
+        return Outcome.EQUAL
+    return Outcome.BETTER if key(ours) < key(theirs) else Outcome.WORSE
+
+
+def _summary(
+    ours: dict[str, BenchmarkRun], theirs: dict[tuple[str, int], OrToolsRun], limit: int
+) -> str:
     pairs = [(run.objective, theirs[name, limit].objective) for name, run in ours.items()]
-    for our, their in pairs:
-        better += key(our) < key(their)
-        equal += key(our) == key(their)
-        worse += key(our) > key(their)
+    outcomes = Counter(compare_objectives(our, their) for our, their in pairs)
     our_vehicles = sum(our.vehicles_used for our, _ in pairs)
     their_vehicles = sum(their.vehicles_used for _, their in pairs)
     return (
-        f"- Against OR-Tools with {limit} s, RouteWise is better on {better}, equal on {equal} and "
-        f"worse on {worse} of {len(pairs)}. Vehicles in total: {our_vehicles} against "
-        f"{their_vehicles}."
+        f"- Against OR-Tools with {limit} s, RouteWise is better on {outcomes[Outcome.BETTER]}, "
+        f"equal on {outcomes[Outcome.EQUAL]} and worse on {outcomes[Outcome.WORSE]} of "
+        f"{len(pairs)}. Vehicles in total: {our_vehicles} against {their_vehicles}."
     )
 
 

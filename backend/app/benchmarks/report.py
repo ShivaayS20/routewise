@@ -13,7 +13,13 @@ from statistics import mean
 
 from pydantic import TypeAdapter
 
-from app.benchmarks.comparison import OR_TOOLS_PATH, OrToolsReport, OrToolsRun
+from app.benchmarks.comparison import (
+    OR_TOOLS_PATH,
+    OrToolsReport,
+    OrToolsRun,
+    Outcome,
+    compare_objectives,
+)
 from app.benchmarks.runner import (
     BENCHMARK_DIR,
     INSTANCE_DIR,
@@ -93,6 +99,22 @@ class MethodSummary:
     distance_gap_percent: float | None
     distance_gap_instances: int
     average_seconds: float
+
+
+@dataclass(frozen=True, slots=True)
+class InstanceResult:
+    """The adaptive search against OR-Tools' longest search. `outcome` is RouteWise's."""
+
+    instance: str
+    vehicles: int
+    distance: float
+    seconds: float
+    reference_vehicles: int
+    reference_distance: float
+    reference_seconds: float
+    best_vehicles: int
+    best_distance: float
+    outcome: Outcome
 
 
 class ResultMismatchError(RuntimeError):
@@ -176,6 +198,32 @@ def summarise(
     return [
         _summarise(label, runs, best_known) for label, runs in _series(routewise, reference).items()
     ]
+
+
+def instance_results(
+    routewise: BenchmarkReport, reference: OrToolsReport, best_known: BestKnown
+) -> list[InstanceResult]:
+    series = _series(routewise, reference)
+    *_, or_tools_label = series
+    theirs = {run.instance: run for run in series[or_tools_label]}
+    results = []
+    for ours in series[_METHOD_LABELS[Algorithm.ADAPTIVE_SEARCH]]:
+        their, best = theirs[ours.instance], best_known.results[ours.instance]
+        results.append(
+            InstanceResult(
+                instance=ours.instance,
+                vehicles=ours.objective.vehicles_used,
+                distance=ours.objective.distance,
+                seconds=ours.runtime_seconds,
+                reference_vehicles=their.objective.vehicles_used,
+                reference_distance=their.objective.distance,
+                reference_seconds=their.runtime_seconds,
+                best_vehicles=best.vehicles,
+                best_distance=best.distance,
+                outcome=compare_objectives(ours.objective, their.objective),
+            )
+        )
+    return results
 
 
 def _summarise(label: str, runs: Sequence[Run], best_known: BestKnown) -> MethodSummary:

@@ -1,3 +1,4 @@
+from collections import Counter
 from pathlib import Path
 from time import monotonic
 
@@ -5,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import jobs, planner
+from app.benchmarks.comparison import REPORT_PATH as COMPARISON_PATH
 from app.benchmarks.report import REPORT_PATH
 from app.main import create_app
 from app.optimization.baseline import nearest_feasible
@@ -218,3 +220,50 @@ def test_route_summaries(client: TestClient) -> None:
     }
     assert first["duration"] + second["duration"] == result["objective"]["duration"]
     assert first["utilisation"] == 1
+
+
+def test_benchmarks_list_every_instance_with_its_outcome(client: TestClient) -> None:
+    instances = client.get("/api/benchmarks").json()["instances"]
+    outcomes = Counter(item["outcome"] for item in instances)
+    text = COMPARISON_PATH.read_text(encoding="utf-8")
+    assert (
+        f"with 30 s, RouteWise is better on {outcomes['better']}, equal on {outcomes['equal']} "
+        f"and worse on {outcomes['worse']} of {len(instances)}." in text
+    )
+    for item in instances:
+        ours = f"| {item['instance']} | {item['vehicles']} / {item['distance']:.2f} | "
+        theirs = f"{item['reference_vehicles']} / {item['reference_distance']:.2f} |"
+        [line] = [line for line in text.splitlines() if line.startswith(ours)]
+        assert line.endswith(theirs)
+
+
+def test_search_options_reach_the_solver(client: TestClient) -> None:
+    request = {"scenario_id": "central_delhi", "algorithm": "adaptive_search"}
+    result = run_plan(client, **request, search={"seed": 7, "rounds": 120})["result"]
+    assert (result["search"]["seed"], result["search"]["rounds"]) == (7, 120)
+    assert result["steps"][-1]["moves"] is not None
+
+
+@pytest.mark.parametrize("search", [{"rounds": 99}, {"rounds": 5001}, {"seed": -1}, {"x": 1}])
+def test_search_options_have_limits(client: TestClient, search: dict[str, int]) -> None:
+    body = {"scenario_id": "tiny", "search": search}
+    assert client.post("/api/plans", json=body).status_code == 422
+
+
+def test_unserved_orders_come_with_the_figures_behind_the_reason(client: TestClient) -> None:
+    result = run_plan(client, scenario_id="delivery_problems")["result"]
+    scenario = client.get("/api/scenarios/delivery_problems").json()
+    orders = {order["id"]: order for order in scenario["orders"]}
+    reasons = {item["order_id"]: item["reason"] for item in result["plan"]["unserved"]}
+    details = {item["order_id"]: item for item in result["unserved_details"]}
+    assert list(details) == list(reasons)
+    by_reason = {reason: (orders[key], details[key]) for key, reason in reasons.items()}
+    order, detail = by_reason["capacity"]
+    assert order["demand"] > detail["largest_capacity"] == 40
+    order, detail = by_reason["time_window"]
+    assert detail["earliest_arrival"] > order["window_end"]
+    order, detail = by_reason["invalid_coordinate"]
+    assert detail["earliest_arrival"] is detail["earliest_return"] is None
+    order, detail = by_reason["no_feasible_insertion"]
+    assert detail["earliest_arrival"] <= order["window_end"]
+    assert detail["earliest_return"] <= detail["latest_shift_end"] == 240

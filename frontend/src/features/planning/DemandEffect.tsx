@@ -1,3 +1,4 @@
+import { DataTable } from "../../components/DataTable";
 import {
   formatDate,
   formatDistance,
@@ -44,18 +45,18 @@ export function DemandEffect({ scenario, forecast, comparison }: Props) {
             `planned orders would be too full (${overloaded.join(", ")}).`
           : "The routes made for the planned orders could also carry the forecast demand."}
       </p>
-      <Comparison
+      <DataTable
         caption="Plans made for each demand"
-        first="Measure"
+        headings={["Measure", "Planned orders", "Forecast"]}
         rows={measures.map(({ name, show }) => [name, show(planned), show(expected)])}
       />
       <p className="hint">
         The amounts to deliver differ, so a longer or shorter distance does not make either plan
         better.
       </p>
-      <Comparison
+      <DataTable
         caption="Demand by area"
-        first="Area around the depot"
+        headings={["Area around the depot", "Planned orders", "Forecast"]}
         rows={forecast.zones.map((area) => [
           ZONE_LABELS[area.zone],
           formatNumber(area.planned),
@@ -72,38 +73,3 @@ const ZONE_LABELS: Record<DemandForecast["zones"][number]["zone"], string> = {
   south_west: "South-west",
   south_east: "South-east",
 };
-
-function Comparison({
-  caption,
-  first,
-  rows,
-}: {
-  caption: string;
-  first: string;
-  rows: string[][];
-}) {
-  return (
-    <table>
-      <caption>
-        <strong>{caption}</strong>
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">{first}</th>
-          <th scope="col">Planned orders</th>
-          <th scope="col">Forecast</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([name, ...values]) => (
-          <tr key={name}>
-            <th scope="row">{name}</th>
-            {values.map((value, index) => (
-              <td key={index}>{value}</td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}

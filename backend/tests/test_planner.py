@@ -3,14 +3,14 @@ from dataclasses import replace
 import pytest
 
 from app import planner
-from app.domain.models import ObjectiveMode, Scenario
+from app.domain.models import ObjectiveMode, Plan, Scenario, UnservedOrder, UnservedReason
 from app.domain.plan_validation import ViolationCode, validate_plan
 from app.optimization.alns import SearchSettings
 from app.optimization.baseline import nearest_feasible
-from app.optimization.evaluation import Problem, StepResult
+from app.optimization.evaluation import Problem, StepResult, explain_unserved
 from app.planner import Algorithm, InvalidPlanError, run_planner
 from app.routing.costs import PlanarCosts
-from tests.helpers import random_scenario
+from tests.helpers import BlockedCosts, random_scenario
 
 SHORT_SEARCH = SearchSettings(rounds=60, fleet_rounds=30)
 
@@ -68,3 +68,14 @@ def test_full_local_search_repeats_until_every_step_has_nothing_left() -> None:
         assert all(step.moves and step.moves.accepted == 0 for step in steps[-3:])
         repeated += len(steps) > 5
     assert repeated > 0
+
+
+def test_unserved_figures_handle_missing_paths(tiny: Scenario, best_tiny_plan: Plan) -> None:
+    left_out = tuple(UnservedOrder(order, UnservedReason.UNREACHABLE) for order in "ABC")
+    unserved = replace(best_tiny_plan, routes=(), unserved=left_out)
+    costs = BlockedCosts(tiny, ("depot", "A"), ("B", "depot"))
+    a, b, c = explain_unserved(tiny, unserved, costs)
+    assert (a.earliest_arrival, a.earliest_return) == (None, None)
+    assert (b.earliest_arrival, b.earliest_return) == (10, None)
+    # C opens at 20, takes 2 and is 8 from the depot.
+    assert (c.earliest_arrival, c.earliest_return) == (8, 30)

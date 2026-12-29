@@ -142,3 +142,44 @@ def _unserved_reason(scenario: Scenario, order: Order, costs: TravelCosts) -> Un
         if reason is UnservedReason.CAPACITY:
             reason = result
     return reason
+
+
+@dataclass(frozen=True, slots=True)
+class UnservedDetail:
+    """The fleet's best figures for an unserved order, if vehicles had nothing else to deliver.
+
+    Times are null when no road path exists. `earliest_return` is null when no return path exists.
+    """
+
+    order_id: str
+    largest_capacity: float
+    latest_shift_end: float
+    earliest_arrival: float | None
+    earliest_return: float | None
+
+
+def explain_unserved(
+    scenario: Scenario, plan: Plan, costs: TravelCosts
+) -> tuple[UnservedDetail, ...]:
+    """Give the figures behind each unserved order's reason, in the plan's order."""
+    orders = {order.id: order for order in scenario.orders}
+    return tuple(_explain(scenario, orders[u.order_id], costs) for u in plan.unserved)
+
+
+def _explain(scenario: Scenario, order: Order, costs: TravelCosts) -> UnservedDetail:
+    vehicles = scenario.vehicles
+    arrival = back = None
+    if costs.is_located(order.id):
+        out = costs.between(scenario.depot.id, order.id)
+        home = costs.between(order.id, scenario.depot.id)
+        if out:
+            arrival = min(vehicle.shift_start for vehicle in vehicles) + out.duration
+        if arrival is not None and home:
+            back = max(arrival, order.window_start) + order.service_duration + home.duration
+    return UnservedDetail(
+        order_id=order.id,
+        largest_capacity=max(vehicle.capacity for vehicle in vehicles),
+        latest_shift_end=max(vehicle.shift_end for vehicle in vehicles),
+        earliest_arrival=arrival,
+        earliest_return=back,
+    )

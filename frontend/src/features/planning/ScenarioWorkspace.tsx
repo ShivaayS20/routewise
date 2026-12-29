@@ -1,18 +1,29 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Choice } from "../../components/Choice";
 import { Metrics } from "../../components/Metrics";
 import { RequestStatus } from "../../components/RequestStatus";
 import { comparePlans, getScenario, runPlan } from "../../lib/api";
 import { formatNumber } from "../../lib/format";
 import { useRequest } from "../../lib/useRequest";
-import type { Algorithm, DemandForecast, ObjectiveMode, Scenario } from "../../types";
+import type { DemandForecast, ObjectiveMode, Scenario } from "../../types";
 import { type DemandComparison, DemandEffect } from "./DemandEffect";
 import { FleetChoice } from "./FleetChoice";
-import { type DemandSource, demandOptions, GOALS, METHODS, type PlannedResult } from "./options";
+import {
+  BASELINE,
+  DEFAULT_SEARCH,
+  type DemandSource,
+  demandOptions,
+  GOALS,
+  isValidSearch,
+  METHODS,
+  type PlannedResult,
+} from "./options";
 import { OrderDetail } from "./OrderDetail";
+import { PlanComparison } from "./PlanComparison";
 import { PlanSummary } from "./PlanSummary";
 import { RouteMap } from "./RouteMap";
 import { Routes } from "./Routes";
+import { SearchSettings } from "./SearchSettings";
 import { NOTHING } from "./selection";
 
 export function ScenarioWorkspace({ scenarioId }: { scenarioId: string }) {
@@ -36,7 +47,7 @@ interface Result extends PlannedResult {
   comparison: DemandComparison | null;
 }
 
-const DEFAULT_METHOD: Algorithm = "nearest_feasible";
+const MOST_EARLIER_PLANS = 10;
 const DEFAULT_GOAL: ObjectiveMode = "operational_distance";
 const NONE: ReadonlySet<string> = new Set();
 
@@ -55,10 +66,14 @@ function withForecast(scenario: Scenario, forecast: DemandForecast): Scenario {
 }
 
 function Planner({ scenario }: { scenario: Scenario }) {
-  const [algorithm, setAlgorithm] = useState(DEFAULT_METHOD);
+  const [algorithm, setAlgorithm] = useState(BASELINE);
   const [goal, setGoal] = useState(DEFAULT_GOAL);
   const [demand, setDemand] = useState<DemandSource>("planned");
   const [excluded, setExcluded] = useState(NONE);
+  const [search, setSearch] = useState(DEFAULT_SEARCH);
+  const [finished, setFinished] = useState<Result[]>([]);
+  const results = useRef<HTMLDivElement>(null);
+  const runButton = useRef<HTMLButtonElement>(null);
   const [selection, setSelection] = useState(NOTHING);
   const [hidden, setHidden] = useState(NONE);
   const { forecast } = scenario;
@@ -75,20 +90,26 @@ function Planner({ scenario }: { scenario: Scenario }) {
         algorithm,
         objective_mode: goal,
         vehicle_ids: fleet,
+        demand,
+        search,
       };
-      const planned = { scenario: chosen, fleetSize: fleet.length };
+      const planned = { request, scenario: chosen, fleetSize: fleet.length };
+      const finish = (result: Result) => {
+        setFinished((known) => [...known, result].slice(-MOST_EARLIER_PLANS));
+        return result;
+      };
       if (demand === "planned") {
-        const plan = await runPlan({ ...request, demand }, signal, onProgress);
-        return { ...plan, ...planned, comparison: null };
+        const plan = await runPlan(request, signal, onProgress);
+        return finish({ ...plan, ...planned, comparison: null });
       }
       const before = await runPlan({ ...request, demand: "planned" }, signal, (progress) => {
         onProgress(progress / 2);
       });
-      const expected = await runPlan({ ...request, demand }, signal, (progress) => {
+      const expected = await runPlan(request, signal, (progress) => {
         onProgress(0.5 + progress / 2);
       });
       const { overloaded_vehicles } = await comparePlans(before.id, expected.id, signal);
-      return {
+      return finish({
         ...expected,
         ...planned,
         comparison: {
@@ -96,9 +117,9 @@ function Planner({ scenario }: { scenario: Scenario }) {
           forecast: expected.run,
           overloaded: overloaded_vehicles,
         },
-      };
+      });
     },
-    [scenario, chosen, algorithm, goal, demand, excluded],
+    [scenario, chosen, algorithm, goal, demand, excluded, search],
   );
   const { state, start, cancel } = useRequest(runPlanner);
   const result = state.status === "ready" ? state.data : null;
@@ -112,16 +133,21 @@ function Planner({ scenario }: { scenario: Scenario }) {
     setHidden(NONE);
   };
   const run = () => {
+    if (state.status === "loading") return;
     clearView();
     start();
+    // On a narrow screen the results are below the choices, so bring them into view.
+    const area = results.current;
+    if (area && area.getBoundingClientRect().top > window.innerHeight / 2) area.scrollIntoView();
   };
   const reset = () => {
     cancel();
     clearView();
-    setAlgorithm(DEFAULT_METHOD);
+    setAlgorithm(BASELINE);
     setGoal(DEFAULT_GOAL);
     setDemand("planned");
     setExcluded(NONE);
+    setSearch(DEFAULT_SEARCH);
   };
 
   return (
@@ -143,8 +169,11 @@ function Planner({ scenario }: { scenario: Scenario }) {
           <button
             type="button"
             className="primary"
+            ref={runButton}
             onClick={run}
-            disabled={state.status === "loading" || available.length === 0}
+            // Not disabled while planning, because that would take the keyboard focus away.
+            aria-disabled={state.status === "loading"}
+            disabled={available.length === 0 || !isValidSearch(search)}
           >
             Run planning
           </button>
@@ -153,6 +182,7 @@ function Planner({ scenario }: { scenario: Scenario }) {
           </button>
         </div>
         <Choice label="Method" options={METHODS} value={algorithm} onChange={setAlgorithm} />
+        {algorithm === "adaptive_search" && <SearchSettings value={search} onChange={setSearch} />}
         <Choice label="Goal" options={GOALS} value={goal} onChange={setGoal} />
         {forecast && (
           <Choice
@@ -171,7 +201,7 @@ function Planner({ scenario }: { scenario: Scenario }) {
         />
         {onMap && <RoadDataNote />}
       </section>
-      <div className="results">
+      <div className="results" ref={results} tabIndex={-1}>
         {state.status === "idle" && (
           <section aria-labelledby="plan-heading">
             <h2 id="plan-heading">No plan yet</h2>
@@ -188,7 +218,13 @@ function Planner({ scenario }: { scenario: Scenario }) {
           <div className="progress">
             {/* Without a value the bar shows that work goes on, but not how much is left. */}
             <progress aria-label="Planning progress" value={state.progress || undefined} />
-            <button type="button" onClick={cancel}>
+            <button
+              type="button"
+              onClick={() => {
+                cancel();
+                runButton.current?.focus();
+              }}
+            >
               Cancel
             </button>
           </div>
@@ -210,6 +246,7 @@ function Planner({ scenario }: { scenario: Scenario }) {
             orderId={selection.orderId}
             onClose={() => {
               setSelection({ ...selection, orderId: null });
+              results.current?.focus({ preventScroll: true });
             }}
           />
         )}
@@ -223,6 +260,13 @@ function Planner({ scenario }: { scenario: Scenario }) {
             onToggle={(id) => {
               setHidden(toggled(hidden, id));
             }}
+          />
+        )}
+        {result && (
+          <PlanComparison
+            key={result.id}
+            current={result}
+            earlier={finished.filter(({ id }) => id !== result.id)}
           />
         )}
         {forecast && result?.comparison && (

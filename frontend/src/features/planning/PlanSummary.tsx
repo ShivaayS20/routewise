@@ -8,16 +8,9 @@ import {
   formatRuntime,
 } from "../../lib/format";
 import type { PlanStatus, UnservedOrder } from "../../types";
-import { methodLabel, type PlannedResult, REASON_LABELS } from "./options";
+import { methodLabel, type PlannedResult, REASON_LABELS, STATUS_LABELS } from "./options";
+import { PlanSteps } from "./PlanSteps";
 import type { Select } from "./selection";
-
-const STATUS_LABELS: Record<PlanStatus, string> = {
-  optimal: "Proven optimal",
-  feasible: "Feasible",
-  best_known: "Matches best known",
-  time_limit_reached: "Feasible, time limit reached",
-  no_feasible_solution: "No feasible solution",
-};
 
 /** Explains the statuses that need it. The planner checks every plan before returning it. */
 const STATUS_NOTES: Partial<Record<PlanStatus, string>> = {
@@ -67,6 +60,7 @@ export function PlanSummary({ result, onSelect }: { result: PlannedResult; onSel
           JSON with full details
         </a>
       </p>
+      <PlanSteps scenario={scenario} run={run} />
     </section>
   );
 }

@@ -9,7 +9,13 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
-from app.benchmarks.report import MethodSummary, load_saved_results, summarise
+from app.benchmarks.report import (
+    InstanceResult,
+    MethodSummary,
+    instance_results,
+    load_saved_results,
+    summarise,
+)
 from app.domain.models import ObjectiveMode, Scenario
 from app.domain.objective import LoadSummary, RouteSummary, measure_load, summarise_routes
 from app.export import plan_csv
@@ -20,7 +26,8 @@ from app.forecasting.planning import (
     with_forecast,
 )
 from app.jobs import Job, JobRunner, JobStatus, Report, TooManyJobsError
-from app.planner import Algorithm, PlanRun, run_planner
+from app.optimization.evaluation import UnservedDetail, explain_unserved
+from app.planner import DEFAULT_SEARCH, Algorithm, PlanRun, run_planner
 from app.routing.geometry import (
     RoutePath,
     StreetMap,
@@ -50,6 +57,15 @@ class Demand(StrEnum):
     FORECAST = "forecast"
 
 
+class SearchOptions(BaseModel):
+    """What can be changed about the adaptive search. Other methods ignore it."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    seed: int = Field(default=DEFAULT_SEARCH.seed, ge=0, le=999_999)
+    rounds: int = Field(default=DEFAULT_SEARCH.rounds, ge=100, le=5000)
+
+
 class PlanRequest(BaseModel):
     """`vehicle_ids` are the vehicles that may be used. Null means the whole fleet."""
 
@@ -60,6 +76,7 @@ class PlanRequest(BaseModel):
     objective_mode: ObjectiveMode = ObjectiveMode.OPERATIONAL_DISTANCE
     demand: Demand = Demand.PLANNED
     vehicle_ids: tuple[str, ...] | None = Field(default=None, min_length=1)
+    search: SearchOptions = SearchOptions()
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,6 +92,7 @@ class PlanResult(PlanRun):
 
     load: LoadSummary
     route_summaries: tuple[RouteSummary, ...]
+    unserved_details: tuple[UnservedDetail, ...]
     route_paths: tuple[RoutePath, ...] | None
 
 
@@ -129,6 +147,7 @@ class PlanComparison:
 class BenchmarkSummary:
     description: str
     methods: tuple[MethodSummary, ...]
+    instances: tuple[InstanceResult, ...]
 
 
 class ExportFormat(StrEnum):
@@ -143,10 +162,12 @@ def create_app(scenario_dir: Path = SCENARIO_DIR, road_map_path: Path = ROAD_MAP
     costs = {scenario.id: prepare_costs(scenario, road_map) for scenario in scenarios.values()}
     streets = street_map(road_map)
     forecasts = load_forecasts(scenarios.values())
+    saved_results = load_saved_results()
     benchmarks = BenchmarkSummary(
         "12 of Solomon's 56 instances with 100 customers: serve everyone, then use the fewest "
         "vehicles, then drive the shortest distance.",
-        tuple(summarise(*load_saved_results())),
+        tuple(summarise(*saved_results)),
+        tuple(instance_results(*saved_results)),
     )
 
     def scenario_for(request: PlanRequest) -> Scenario:
@@ -162,7 +183,12 @@ def create_app(scenario_dir: Path = SCENARIO_DIR, road_map_path: Path = ROAD_MAP
         scenario = scenario_for(request)
         travel = costs[scenario.id]
         run = run_planner(
-            scenario, travel, request.algorithm, request.objective_mode, report=report
+            scenario,
+            travel,
+            request.algorithm,
+            request.objective_mode,
+            replace(DEFAULT_SEARCH, seed=request.search.seed, rounds=request.search.rounds),
+            report,
         )
         return PlanResult(
             run.plan,
@@ -172,6 +198,7 @@ def create_app(scenario_dir: Path = SCENARIO_DIR, road_map_path: Path = ROAD_MAP
             run.runtime_seconds,
             load=measure_load(scenario, run.plan),
             route_summaries=summarise_routes(scenario, run.plan),
+            unserved_details=explain_unserved(scenario, run.plan, travel),
             route_paths=trace_routes(scenario, run.plan, travel, road_map)
             if isinstance(travel, RoadCosts)
             else None,

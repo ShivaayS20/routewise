@@ -1,4 +1,5 @@
 import type {
+  BenchmarkSummary,
   ExportFormat,
   PlanComparison,
   PlanJob,
@@ -38,6 +39,9 @@ export const listScenarios = (signal: AbortSignal) =>
 
 export const getScenario = (id: string, signal: AbortSignal) =>
   request<Scenario>(`/scenarios/${encodeURIComponent(id)}`, { signal });
+
+export const getBenchmarks = (signal: AbortSignal) =>
+  request<BenchmarkSummary>("/benchmarks", { signal });
 
 export const getRoadMap = (signal: AbortSignal) => request<RoadMap>("/road-map", { signal });
 

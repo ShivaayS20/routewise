@@ -309,6 +309,16 @@ and time only when both serve the same orders with the same demand.
 - Hiding a route affects only the map. A chosen vehicle is always drawn.
 - "Feasible" is explained beside the result, because it does not mean that no better plan exists.
 - The plan on screen keeps the demand it was made for when the choices change.
+- A plan can be compared with a new baseline run using the same choices, or with any of the last ten
+  plans made for the scenario. The service calculates the changes.
+- The adaptive search's seed (0 to 999,999) and rounds (100 to 5,000) are under Advanced settings,
+  shown only for that method. The service checks the same limits.
+- Each unserved order comes with the figures behind its reason, such as the largest vehicle's
+  capacity or the earliest possible arrival. They describe an otherwise empty vehicle.
+- Benchmark results in the app are the saved ones and are labelled so. They include the instances
+  where OR-Tools does better.
+- The Run and Compare buttons ignore presses while working instead of being disabled, because a
+  disabled button loses the keyboard focus.
 
 ## Code structure
 
