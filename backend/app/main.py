@@ -1,3 +1,4 @@
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, fields, replace
@@ -7,6 +8,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from app.benchmarks.report import (
@@ -155,8 +157,15 @@ class ExportFormat(StrEnum):
     JSON = "json"
 
 
-def create_app(scenario_dir: Path = SCENARIO_DIR, road_map_path: Path = ROAD_MAP_PATH) -> FastAPI:
-    """Load every bundled scenario and its travel costs up front, so bad data stops startup."""
+def create_app(
+    scenario_dir: Path = SCENARIO_DIR,
+    road_map_path: Path = ROAD_MAP_PATH,
+    web_dir: Path | None = None,
+) -> FastAPI:
+    """Load every bundled scenario and its travel costs up front, so bad data stops startup.
+
+    `web_dir` holds the built web interface, for running everything on one port.
+    """
     scenarios = load_scenarios(scenario_dir)
     road_map = load_road_map(road_map_path)
     costs = {scenario.id: prepare_costs(scenario, road_map) for scenario in scenarios.values()}
@@ -335,6 +344,8 @@ def create_app(scenario_dir: Path = SCENARIO_DIR, road_map_path: Path = ROAD_MAP
             headers={"Content-Disposition": f'attachment; filename="{name}"'},
         )
 
+    if web_dir:
+        app.mount("/", StaticFiles(directory=web_dir, html=True))
     return app
 
 
@@ -346,4 +357,5 @@ def _change(before: float, after: float) -> float | None:
     return (after - before) / before if before else None
 
 
-app = create_app()
+_web_dir = os.environ.get("ROUTEWISE_WEB_DIR")
+app = create_app(web_dir=Path(_web_dir) if _web_dir else None)

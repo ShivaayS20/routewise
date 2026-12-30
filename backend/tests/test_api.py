@@ -267,3 +267,11 @@ def test_unserved_orders_come_with_the_figures_behind_the_reason(client: TestCli
     order, detail = by_reason["no_feasible_insertion"]
     assert detail["earliest_arrival"] <= order["window_end"]
     assert detail["earliest_return"] <= detail["latest_shift_end"] == 240
+
+
+def test_web_interface_is_served_beside_the_api(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text("<title>RouteWise</title>", encoding="utf-8")
+    client = TestClient(create_app(web_dir=tmp_path))
+    assert "RouteWise" in client.get("/").text
+    assert client.get("/api/health").json() == {"status": "ok"}
+    assert client.get("/missing.js").status_code == 404

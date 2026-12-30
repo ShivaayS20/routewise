@@ -366,3 +366,13 @@ The shortest plan is feasible as depot → B → C → depot:
 
 The reverse order is infeasible: C cannot start before 20, so B is reached at 28, after its window
 closes at 20. The other route, depot → A → depot, returns at 14.
+
+## Installation and Docker
+
+- In Docker, the API also serves the built web interface, so there is one container and one port. It
+  is reachable only from the same computer.
+- The Docker address is written as `127.0.0.1`, because on Windows some programs try `localhost`
+  over IPv6 first and lose about two seconds on every request.
+- `backend/constraints.txt` pins the tested version of every Python package, and
+  `package-lock.json` does the same for the web interface.
+- RouteWise stores nothing between runs, so restarting it is the reset.

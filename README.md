@@ -3,11 +3,30 @@
 A constraint-aware delivery planning and route optimisation platform that combines demand
 planning, real road-network travel costs and benchmarked optimisation algorithms.
 
-**Status:** in development. Five planning methods run from the browser, and routes are drawn
-on a street map of central Delhi that works offline. The methods also run on 12 public Solomon
-benchmark instances. Plans can use the planned orders or a
-simple demand forecast.
-See the [progress log](docs/progress.md).
+**Status:** in development. See the [progress log](docs/progress.md).
+
+- Five planning methods, from a simple baseline to an adaptive search.
+- Real roads in central Delhi, drawn on a street map that works without internet.
+- Planning for the orders as they are or for a simple demand forecast.
+- Side-by-side comparison of plans, reasons for every unserved order, and CSV and JSON downloads.
+- Results on 12 public Solomon benchmark instances, next to OR-Tools.
+
+## Quick start with Docker
+
+With [Docker](https://docs.docker.com/get-started/get-docker/) running, from the repository root:
+
+```powershell
+docker compose up --build
+```
+
+Open <http://127.0.0.1:8080>, and press **Run planning**. The first start downloads what it needs;
+after that no internet is required. To use another port, copy `.env.example` to `.env` and change it.
+
+Press Ctrl+C to stop. To remove everything Docker made for RouteWise:
+
+```powershell
+docker compose down --rmi local
+```
 
 ## Development
 
@@ -19,7 +38,7 @@ Install once:
 ```powershell
 cd backend
 python -m venv .venv
-.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m pip install -c constraints.txt -e ".[dev]"
 cd ..\frontend
 npm ci
 ```
@@ -34,8 +53,9 @@ Press Ctrl+C to stop. To restart the API automatically while editing it, run the
 separate terminals instead: `.venv\Scripts\python -m uvicorn app.main:app --reload` in `backend`
 and `npm run dev` in `frontend`.
 
-A finished plan can be downloaded as CSV or JSON. The latest 50 plans are kept until the service
-restarts.
+RouteWise saves nothing between runs. The latest 50 plans are kept until the service restarts, so
+**restarting it resets everything**. If you have replaced the saved benchmark results, get the
+original files back with `git restore backend/data`.
 
 Interactive API documentation is at <http://127.0.0.1:8000/docs>.
 

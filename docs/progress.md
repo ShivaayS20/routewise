@@ -454,3 +454,31 @@ planning lost the keyboard focus.
 **Known defects:** none. The offline check did not switch the computer's network off.
 
 **Next (Day 19):** end-to-end hardening, Docker and a clean install.
+
+## Day 19: end-to-end hardening
+
+**Done**
+
+- Docker Compose setup, `.env.example`, and reset and shutdown steps in the README.
+- Pinned versions of all Python packages.
+- The API can serve the built web interface, so everything can run on one port.
+
+**Evidence:** 389 backend and 33 frontend tests pass; formatting, lint and type checks are clean.
+
+- **Clean install:** a fresh copy of the staged files, in an empty folder on the same Windows computer,
+  was installed with the README commands. It got exactly the pinned versions and passed every check.
+- **Demo:** in that copy, a script ran all five methods, the comparison, both exports, the forecast and
+  the failure scenario, with `start.py` and again on one port.
+- **Docker:** the image (221 MB) builds and starts, and passes the same demo. With the container's
+  network off, it still planned the Delhi orders. Stopping and changing the port work as documented.
+- **Benchmarks:** repeating the 60 saved seed-1 runs gave exactly the same routes.
+- **Speed:** on the Delhi orders, the simpler methods take up to about 0.2 s and the adaptive search
+  about 3 s. The API loads in about 2 s and peaks at 59 MB before any planning.
+- **Dependencies:** npm reports no known vulnerabilities; the Python packages were not scanned. All
+  declared licences are open source, and no secrets were found.
+
+**Authored lines:** backend 4781, frontend 2290, tests 4076 (backend 3274, frontend 802).
+
+**Known gaps:** the project has no licence of its own yet, and none was found for the Solomon files.
+
+**Next (Day 20):** recruiter demo and release.
